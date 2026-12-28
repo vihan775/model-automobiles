@@ -77,25 +77,54 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // State
 let currentUser = null;
 
+function formatDateOnlyDDMMYYYY(dateInput) {
+    if (!dateInput) return '';
+    if (typeof dateInput === 'string') {
+        var s = dateInput.trim();
+        if (!s || s.toLowerCase() === 'never') return s;
+        var ymd = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+        if (ymd) {
+            return ymd[3].padStart(2, '0') + '/' + ymd[2].padStart(2, '0') + '/' + ymd[1];
+        }
+        var dmy = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+        if (dmy) {
+            return dmy[1].padStart(2, '0') + '/' + dmy[2].padStart(2, '0') + '/' + dmy[3];
+        }
+    }
+    var d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+    if (isNaN(d.getTime())) return String(dateInput);
+    var day = String(d.getDate()).padStart(2, '0');
+    var month = String(d.getMonth() + 1).padStart(2, '0');
+    var year = d.getFullYear();
+    return day + '/' + month + '/' + year;
+}
+
 function formatDateDDMMYYYY(dateInput) {
     if (!dateInput) return '';
-    var d = new Date(dateInput);
-    if (isNaN(d.getTime())) {
-        if (typeof dateInput === 'string' && dateInput.includes('-')) {
-            var parts = dateInput.split('-');
-            if (parts.length === 3) return parts[2] + '/' + parts[1] + '/' + parts[0];
+    if (typeof dateInput === 'string') {
+        var s = dateInput.trim();
+        if (!s || s.toLowerCase() === 'never') return s;
+        // Date-only YYYY-MM-DD (no time component)
+        if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(s)) {
+            return formatDateOnlyDDMMYYYY(s);
         }
-        return String(dateInput);
+        // Already DD/MM/YYYY (with optional time)
+        var dmy = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(.*)$/);
+        if (dmy) {
+            return dmy[1].padStart(2, '0') + '/' + dmy[2].padStart(2, '0') + '/' + dmy[3] + (dmy[4] || '');
+        }
     }
-    var day = d.getDate().toString().padStart(2, '0');
-    var month = (d.getMonth() + 1).toString().padStart(2, '0');
+    var d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+    if (isNaN(d.getTime())) return formatDateOnlyDDMMYYYY(dateInput);
+    var day = String(d.getDate()).padStart(2, '0');
+    var month = String(d.getMonth() + 1).padStart(2, '0');
     var year = d.getFullYear();
     var hours = d.getHours();
-    var minutes = d.getMinutes().toString().padStart(2, '0');
+    var minutes = String(d.getMinutes()).padStart(2, '0');
     var ampm = hours >= 12 ? 'PM' : 'AM';
     hours = hours % 12;
-    hours = hours ? hours : 12; 
-    var strTime = hours.toString().padStart(2, '0') + ':' + minutes + ' ' + ampm;
+    hours = hours ? hours : 12;
+    var strTime = String(hours).padStart(2, '0') + ':' + minutes + ' ' + ampm;
     return day + '/' + month + '/' + year + ' ' + strTime;
 }
 
@@ -184,10 +213,29 @@ function populateSidebar() {
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
                 <span>Spare Incharge Logs</span>
             </a>
+            <a href="#" class="sidebar-item" onclick="openAccountantFromOwner()">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                <span>Accountant Books</span>
+            </a>
+        `;
+    } else if (currentUser.role === 'Accountant') {
+        container.innerHTML = `
+            <a href="#" class="sidebar-item active" onclick="toggleSidebar(false);switchAcctTab('overview');"><span>Overview</span></a>
+            <a href="#" class="sidebar-item" onclick="toggleSidebar(false);switchAcctTab('voucher');"><span>New Voucher</span></a>
+            <a href="#" class="sidebar-item" onclick="toggleSidebar(false);switchAcctTab('daybook');"><span>Day Book</span></a>
+            <a href="#" class="sidebar-item" onclick="toggleSidebar(false);switchAcctTab('cashbank');"><span>Cash &amp; Bank Book</span></a>
+            <a href="#" class="sidebar-item" onclick="toggleSidebar(false);switchAcctTab('ledgers');"><span>Ledgers / Parties</span></a>
+            <a href="#" class="sidebar-item" onclick="toggleSidebar(false);switchAcctTab('reports');"><span>Reports &amp; GST</span></a>
         `;
     } else {
         container.innerHTML = `<a href="#" class="sidebar-item active">My Activities</a>`;
     }
+}
+
+function openAccountantFromOwner() {
+    document.body.classList.remove('showroom-active');
+    toggleSidebar(false);
+    switchScreen('accountant-dashboard');
 }
 
 // --- Screen Switching & Data Fetching ---
@@ -201,6 +249,7 @@ async function switchScreen(screenId) {
     if (screenId === 'salesman-dashboard') await renderSalesmanDashboard();
     if (screenId === 'serviceman-dashboard') await renderServicemanDashboard();
     if (screenId === 'finance-dashboard') await renderFinanceDashboard();
+    if (screenId === 'accountant-dashboard') await renderAccountantDashboard();
     if (screenId === 'spare-incharge-dashboard') await renderSpareInchargeDashboard();
 }
 
@@ -318,6 +367,7 @@ document.getElementById('login-form').addEventListener('submit', async function(
         else if (currentUser.role === 'Salesman') switchScreen('salesman-dashboard');
         else if (currentUser.role === 'Serviceman') switchScreen('serviceman-dashboard');
         else if (currentUser.role === 'Finance') switchScreen('finance-dashboard');
+        else if (currentUser.role === 'Accountant') switchScreen('accountant-dashboard');
         else if (currentUser.role === 'Spare Incharge') switchScreen('spare-incharge-dashboard');
     } catch (err) {
         document.getElementById('login-error').style.display = 'block';
@@ -1001,11 +1051,11 @@ async function renderOwnerDashboard() {
         var spareHtml = '';
         for (var i = 0; i < sOrders.length; i++) {
             var o = sOrders[i];
-            spareHtml += '<tr><td>Order</td><td>' + o.created_by_name + '</td><td>Amount: \u20B9' + o.amount_ordered + '</td><td>' + o.timestamp + '</td></tr>';
+            spareHtml += '<tr><td>Order</td><td>' + o.created_by_name + '</td><td>Amount: \u20B9' + o.amount_ordered + '</td><td>' + formatDateDDMMYYYY(o.created_at || o.timestamp) + '</td></tr>';
         }
         for (var i = 0; i < sCountersales.length; i++) {
             var c = sCountersales[i];
-            var displayDate = c.sale_date.includes('-') ? c.sale_date.split('-').reverse().join('/') : c.sale_date;
+            var displayDate = formatDateOnlyDDMMYYYY(c.sale_date);
             spareHtml += '<tr><td>Countersale</td><td>' + c.created_by_name + '</td><td>Amount: \u20B9' + c.amount + ' (Sale Date: ' + displayDate + ')</td><td>' + formatDateDDMMYYYY(c.created_at) + '</td></tr>';
         }
         for (var i = 0; i < sTransfers.length; i++) {
@@ -1097,7 +1147,7 @@ document.getElementById('assign-task-form').addEventListener('submit', async fun
     var assigneeName = taskAssigneeSelect.options[taskAssigneeSelect.selectedIndex].text;
     
     await db.from('tasks').insert([{
-        timestamp: new Date().toLocaleDateString(),
+        timestamp: formatDateOnlyDDMMYYYY(new Date()),
         type: taskTypeSelect.value,
         assignee_id: assigneeId,
         assignee_name: assigneeName,
@@ -1114,7 +1164,7 @@ async function renderManagerDashboard() {
     var html = '';
     for (var i = 0; i < tasks.length; i++) {
         var t = tasks[i];
-        html += '<tr><td>' + t.timestamp + '</td><td>' + t.assignee_name + '</td><td>' + t.type + '</td><td>' + t.details + '</td></tr>';
+        html += '<tr><td>' + formatDateOnlyDDMMYYYY(t.created_at || t.timestamp) + '</td><td>' + t.assignee_name + '</td><td>' + t.type + '</td><td>' + t.details + '</td></tr>';
     }
     document.getElementById('active-tasks-body').innerHTML = html;
     taskTypeSelect.dispatchEvent(new Event('change'));
@@ -1148,7 +1198,7 @@ document.getElementById('log-lead-form').addEventListener('submit', async functi
     }
 
     await db.from('leads').insert([{
-        timestamp: new Date().toLocaleDateString(),
+        timestamp: formatDateOnlyDDMMYYYY(new Date()),
         telecaller_id: currentUser.id,
         telecaller_name: currentUser.name,
         type: segment,
@@ -1172,8 +1222,9 @@ async function renderTelecallerDashboard() {
     for (var i = 0; i < myLeads.length; i++) {
         var l = myLeads[i];
         var isDue = l.reminder_date <= today;
-        var reminderHtml = isDue ? '<strong style="color: var(--primary-red);">' + l.reminder_date + ' (CALL NOW)</strong>' : l.reminder_date;
-        html += '<tr><td>' + l.timestamp + '</td><td>' + l.type + '</td><td>' + l.customer + '</td><td>' + l.mobile + '</td><td>' + l.village + '</td><td>' + l.expected_date + '</td><td>' + reminderHtml + '</td></tr>';
+        var reminderDisplay = formatDateOnlyDDMMYYYY(l.reminder_date);
+        var reminderHtml = isDue ? '<strong style="color: var(--primary-red);">' + reminderDisplay + ' (CALL NOW)</strong>' : reminderDisplay;
+        html += '<tr><td>' + formatDateOnlyDDMMYYYY(l.created_at || l.timestamp) + '</td><td>' + l.type + '</td><td>' + l.customer + '</td><td>' + l.mobile + '</td><td>' + l.village + '</td><td>' + formatDateOnlyDDMMYYYY(l.expected_date) + '</td><td>' + reminderHtml + '</td></tr>';
     }
     document.getElementById('telecaller-history-body').innerHTML = html;
 }
@@ -1189,7 +1240,7 @@ document.getElementById('salesman-visit-form').addEventListener('submit', async 
     }
 
     await db.from('visits').insert([{
-        timestamp: new Date().toLocaleDateString(),
+        timestamp: formatDateOnlyDDMMYYYY(new Date()),
         salesman_id: currentUser.id,
         salesman_name: currentUser.name,
         village: document.getElementById('visit-village').value,
@@ -1213,7 +1264,7 @@ async function renderSalesmanDashboard() {
     
     var tasksHtml = myTasks.length > 0 ? '' : 'No tasks assigned today.';
     for (var i = 0; i < myTasks.length; i++) {
-        tasksHtml += '<div style="padding: 8px; border-bottom: 1px solid #eee;"><strong>' + myTasks[i].timestamp + ':</strong> ' + myTasks[i].details + '</div>';
+        tasksHtml += '<div style="padding: 8px; border-bottom: 1px solid #eee;"><strong>' + formatDateOnlyDDMMYYYY(myTasks[i].created_at || myTasks[i].timestamp) + ':</strong> ' + myTasks[i].details + '</div>';
     }
     document.getElementById('salesman-tasks-list').innerHTML = tasksHtml;
 
@@ -1235,7 +1286,7 @@ async function renderServicemanDashboard() {
 
     var tasksHtml = myTasks.length > 0 ? '' : 'No tasks assigned today.';
     for (var i = 0; i < myTasks.length; i++) {
-        tasksHtml += '<div style="padding: 8px; border-bottom: 1px solid #eee;"><strong>' + myTasks[i].timestamp + ':</strong> ' + myTasks[i].details + '</div>';
+        tasksHtml += '<div style="padding: 8px; border-bottom: 1px solid #eee;"><strong>' + formatDateOnlyDDMMYYYY(myTasks[i].created_at || myTasks[i].timestamp) + ':</strong> ' + myTasks[i].details + '</div>';
     }
     document.getElementById('serviceman-tasks-list').innerHTML = tasksHtml;
 
@@ -1293,10 +1344,10 @@ async function renderFinanceDashboard() {
         html += '<td>' + f.financer_name + '</td>';
         html += '<td>\u20B9' + f.finance_amount + '</td>';
         html += '<td>' + f.registration_yn + '</td>';
-        html += '<td>' + f.date_of_registration + '</td>';
+        html += '<td>' + formatDateOnlyDDMMYYYY(f.date_of_registration) + '</td>';
         html += '<td>' + (f.registration_no || '-') + '</td>';
         html += '<td>' + f.fresh_exchange + '</td>';
-        html += '<td style="font-size: 0.8rem; color: var(--text-light);">' + f.last_edited_at + '</td>';
+        html += '<td style="font-size: 0.8rem; color: var(--text-light);">' + formatDateDDMMYYYY(f.last_edited_at) + '</td>';
         html += '<td><button class="action-btn btn-edit" onclick="openFinanceEdit(\'' + f.id + '\')">Edit</button></td>';
         html += '</tr>';
     }
@@ -1428,7 +1479,7 @@ async function renderSpareInchargeDashboard() {
         allLogs.push({ type: 'Order', details: 'Amount: \u20B9' + orders[i].amount_ordered, date: new Date(orders[i].created_at) });
     }
     for (var i = 0; i < countersales.length; i++) {
-        var displayDate = countersales[i].sale_date.includes('-') ? countersales[i].sale_date.split('-').reverse().join('/') : countersales[i].sale_date;
+        var displayDate = formatDateOnlyDDMMYYYY(countersales[i].sale_date);
         allLogs.push({ type: 'Countersale', details: 'Amount: \u20B9' + countersales[i].amount + ' (Sale Date: ' + displayDate + ')', date: new Date(countersales[i].created_at) });
     }
     for (var i = 0; i < transfers.length; i++) {
@@ -1490,7 +1541,7 @@ function buildSampleAnalyticsData() {
     var convPctTarget = [75, 67, 77, 75, 71, 60, 57, 67, 57, 70, 67, 60];
     var villages = ['Goregaon', 'Tirora', 'Deori', 'Amgaon', 'Sadak Arjuni', 'Salekasa', 'Saundad', 'Morgaon'];
     var financers = ['Mahindra', 'Sundaram', 'Chola', 'Indus', 'Shriram', 'Kotak'];
-    var branches = ['Deori', 'Amgaon', 'Arjuni Moregaon', 'Saundad'];
+    var branches = ['Deori', 'Amgaon', 'Arjuni Moregaon', 'Saundad', 'Tirora'];
 
     var tasks = [], leads = [], visits = [], finances = [], spareOrders = [], spareCountersales = [], spareTransfers = [];
 
@@ -1756,7 +1807,7 @@ async function loadMasterAnalytics() {
 
         var updatedEl = document.getElementById('analytics-last-updated');
         if (updatedEl) {
-            updatedEl.textContent = 'Live metrics synced from Supabase • Last updated ' + new Date().toLocaleTimeString();
+            updatedEl.textContent = 'Live metrics synced from Supabase • Last updated ' + formatDateDDMMYYYY(new Date());
         }
 
         renderMasterAnalytics();
@@ -2309,6 +2360,950 @@ function renderRightRankTable() {
     }
 }
 
+// ============================================================
+// ACCOUNTANT MODULE (BUSY Replacement — Double-Entry & GST)
+// ============================================================
+var acctData = { ledgers: [], vouchers: [], lines: [] };
+var acctState = {
+    tab: 'overview',
+    vtype: 'Payment',
+    reportTab: 'trial',
+    branch: 'all',
+    dateFrom: '',
+    dateTo: '',
+    bound: false,
+    modalLedgerId: null,
+    lastReportRows: [],
+    lastReportHeaders: [],
+    lastReportName: 'report'
+};
+
+var ACCT_PREFIX = {
+    Payment: 'PMT', Receipt: 'RCT', Contra: 'CTR',
+    Sales: 'SLS', Purchase: 'PUR', Journal: 'JRN'
+};
+
+var ACCT_GROUP_NATURE = {
+    'Cash-in-Hand': 'Asset', 'Bank Accounts': 'Asset', 'Sundry Debtors': 'Asset', 'Fixed Assets': 'Asset',
+    'Sundry Creditors': 'Liability', 'Loans & Liabilities': 'Liability', 'Capital Account': 'Liability', 'Duties & Taxes': 'Liability',
+    'Direct Incomes': 'Income', 'Indirect Incomes': 'Income',
+    'Direct Expenses': 'Expense', 'Indirect Expenses': 'Expense'
+};
+
+function fmtAcctINR(val) {
+    var n = Number(val) || 0;
+    return '\u20B9' + n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function showAcctToast(msg) {
+    var el = document.getElementById('acct-toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.style.display = 'block';
+    setTimeout(function() { el.style.display = 'none'; }, 3500);
+}
+
+function showAcctError(msg) {
+    var el = document.getElementById('acct-error');
+    if (!el) return;
+    if (!msg) { el.style.display = 'none'; el.textContent = ''; return; }
+    el.textContent = msg;
+    el.style.display = 'block';
+}
+
+function downloadCSV(filename, headers, rows) {
+    function esc(v) {
+        var s = String(v == null ? '' : v);
+        if (s.includes(',') || s.includes('"') || s.includes('\n')) return '"' + s.replace(/"/g, '""') + '"';
+        return s;
+    }
+    var csv = [headers.map(esc).join(',')].concat(rows.map(function(r) { return r.map(esc).join(','); })).join('\r\n');
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+function getLedgerById(id) {
+    return acctData.ledgers.find(function(l) { return l.id === id; }) || null;
+}
+
+function getLedgerByName(name) {
+    var target = String(name || '').toLowerCase();
+    return acctData.ledgers.find(function(l) { return String(l.name || '').toLowerCase() === target; }) || null;
+}
+
+function getFilteredAcctVouchers() {
+    return acctData.vouchers.filter(function(v) {
+        if (acctState.branch !== 'all' && v.branch !== acctState.branch) return false;
+        if (acctState.dateFrom && v.voucher_date < acctState.dateFrom) return false;
+        if (acctState.dateTo && v.voucher_date > acctState.dateTo) return false;
+        return true;
+    });
+}
+
+function computeLedgerBalances(filteredVouchers) {
+    var vSet = {};
+    filteredVouchers.forEach(function(v) { vSet[v.id] = v; });
+
+    var map = {};
+    acctData.ledgers.forEach(function(l) {
+        var opDr = l.opening_type === 'Dr' ? Number(l.opening_balance || 0) : 0;
+        var opCr = l.opening_type === 'Cr' ? Number(l.opening_balance || 0) : 0;
+        map[l.id] = { ledger: l, opDr: opDr, opCr: opCr, dr: 0, cr: 0, netDr: opDr - opCr };
+    });
+
+    acctData.lines.forEach(function(ln) {
+        if (!vSet[ln.voucher_id] || !map[ln.ledger_id]) return;
+        var d = Number(ln.dr_amount || 0);
+        var c = Number(ln.cr_amount || 0);
+        map[ln.ledger_id].dr += d;
+        map[ln.ledger_id].cr += c;
+        map[ln.ledger_id].netDr += (d - c);
+    });
+    return map;
+}
+
+function formatBalanceDrCr(netDr) {
+    var abs = Math.abs(netDr || 0);
+    if (abs < 0.005) return fmtAcctINR(0);
+    return fmtAcctINR(abs) + (netDr > 0 ? ' Dr' : ' Cr');
+}
+
+function nextVoucherNumber(vtype) {
+    var prefix = ACCT_PREFIX[vtype] || 'VCH';
+    var maxNum = 0;
+    acctData.vouchers.forEach(function(v) {
+        if (v.voucher_no && v.voucher_no.indexOf(prefix + '-') === 0) {
+            var n = parseInt(v.voucher_no.slice(prefix.length + 1), 10);
+            if (!isNaN(n) && n > maxNum) maxNum = n;
+        }
+    });
+    return prefix + '-' + String(maxNum + 1).padStart(4, '0');
+}
+
+function switchAcctTab(tabName) {
+    acctState.tab = tabName;
+    document.querySelectorAll('.acct-tab').forEach(function(b) {
+        b.classList.toggle('active', b.getAttribute('data-acct-tab') === tabName);
+    });
+    document.querySelectorAll('.acct-panel').forEach(function(p) {
+        p.style.display = 'none';
+    });
+    var target = document.getElementById('acct-panel-' + tabName);
+    if (target) target.style.display = 'block';
+
+    if (tabName === 'voucher') prepareAcctVoucherForm();
+    if (tabName === 'daybook') renderAcctDayBook();
+    if (tabName === 'cashbank') renderAcctCashBank();
+    if (tabName === 'ledgers') renderAcctLedgers();
+    if (tabName === 'reports') renderAcctReports();
+    if (tabName === 'overview') renderAcctOverview();
+}
+
+function openAcctVoucherType(vtype) {
+    acctState.vtype = vtype;
+    switchAcctTab('voucher');
+    setAcctVoucherType(vtype);
+}
+
+function setAcctVoucherType(vtype) {
+    acctState.vtype = vtype;
+    document.querySelectorAll('.acct-vtype-btn').forEach(function(b) {
+        b.classList.toggle('active', b.getAttribute('data-vtype') === vtype);
+    });
+    var noEl = document.getElementById('acct-v-no');
+    if (noEl) noEl.value = nextVoucherNumber(vtype);
+
+    var simple = document.getElementById('acct-simple-fields');
+    var gst = document.getElementById('acct-gst-fields');
+    var jrn = document.getElementById('acct-journal-fields');
+    var fromLbl = document.getElementById('acct-from-label');
+    var toLbl = document.getElementById('acct-to-label');
+    var partyLbl = document.getElementById('acct-party-label');
+    var headLbl = document.getElementById('acct-head-label');
+
+    if (vtype === 'Payment' || vtype === 'Receipt' || vtype === 'Contra') {
+        simple.style.display = 'block'; gst.style.display = 'none'; jrn.style.display = 'none';
+        if (vtype === 'Payment') {
+            fromLbl.textContent = 'Paid From (Cash / Bank)';
+            toLbl.textContent = 'Paid To (Expense / Supplier / Party)';
+        } else if (vtype === 'Receipt') {
+            fromLbl.textContent = 'Received From (Customer / Income / Party)';
+            toLbl.textContent = 'Deposited Into (Cash / Bank)';
+        } else {
+            fromLbl.textContent = 'Transfer From (Cash / Bank)';
+            toLbl.textContent = 'Transfer To (Bank / Cash)';
+        }
+        populateSimpleVoucherDropdowns(vtype);
+    } else if (vtype === 'Sales' || vtype === 'Purchase') {
+        simple.style.display = 'none'; gst.style.display = 'block'; jrn.style.display = 'none';
+        partyLbl.textContent = vtype === 'Sales' ? 'Customer / Cash / Bank (Dr)' : 'Supplier / Cash / Bank (Cr)';
+        headLbl.textContent = vtype === 'Sales' ? 'Sales / Income Ledger (Cr)' : 'Purchase / Expense Ledger (Dr)';
+        populateGstVoucherDropdowns(vtype);
+        updateGstPreview();
+    } else {
+        simple.style.display = 'none'; gst.style.display = 'none'; jrn.style.display = 'block';
+        var jBody = document.getElementById('acct-jrn-lines');
+        if (jBody && jBody.children.length === 0) {
+            addAcctJournalRow();
+            addAcctJournalRow();
+        }
+        updateJournalTotals();
+    }
+}
+
+function ledgerOptionsHtml(filterFn, selectedName) {
+    var list = acctData.ledgers.filter(filterFn || function() { return true; });
+    return list.map(function(l) {
+        var sel = selectedName && l.name === selectedName ? ' selected' : '';
+        return '<option value="' + l.id + '"' + sel + '>' + escapeAnalyticsHtml(l.name) + ' (' + escapeAnalyticsHtml(l.group_name) + ')</option>';
+    }).join('');
+}
+
+function populateSimpleVoucherDropdowns(vtype) {
+    var fromEl = document.getElementById('acct-v-from');
+    var toEl = document.getElementById('acct-v-to');
+    if (!fromEl || !toEl) return;
+    var isCashBank = function(l) { return l.group_name === 'Cash-in-Hand' || l.group_name === 'Bank Accounts'; };
+    if (vtype === 'Payment') {
+        fromEl.innerHTML = ledgerOptionsHtml(isCashBank, 'Cash A/c');
+        toEl.innerHTML = ledgerOptionsHtml(function(l) { return !isCashBank(l); });
+    } else if (vtype === 'Receipt') {
+        fromEl.innerHTML = ledgerOptionsHtml(function(l) { return !isCashBank(l); });
+        toEl.innerHTML = ledgerOptionsHtml(isCashBank, 'Cash A/c');
+    } else {
+        fromEl.innerHTML = ledgerOptionsHtml(isCashBank, 'Cash A/c');
+        toEl.innerHTML = ledgerOptionsHtml(isCashBank, 'Main Bank A/c');
+    }
+}
+
+function populateGstVoucherDropdowns(vtype) {
+    var partyEl = document.getElementById('acct-g-party');
+    var headEl = document.getElementById('acct-g-head');
+    if (!partyEl || !headEl) return;
+    if (vtype === 'Sales') {
+        partyEl.innerHTML = ledgerOptionsHtml(function(l) { return l.group_name === 'Cash-in-Hand' || l.group_name === 'Bank Accounts' || l.group_name === 'Sundry Debtors'; }, 'Cash A/c');
+        headEl.innerHTML = ledgerOptionsHtml(function(l) { return l.nature === 'Income'; }, 'Tractor Sales A/c');
+    } else {
+        partyEl.innerHTML = ledgerOptionsHtml(function(l) { return l.group_name === 'Cash-in-Hand' || l.group_name === 'Bank Accounts' || l.group_name === 'Sundry Creditors'; }, 'Cash A/c');
+        headEl.innerHTML = ledgerOptionsHtml(function(l) { return l.nature === 'Expense'; }, 'Spare Parts Purchase A/c');
+    }
+}
+
+function updateGstPreview() {
+    var taxable = parseFloat(document.getElementById('acct-g-taxable').value) || 0;
+    var rate = parseFloat(document.getElementById('acct-g-rate').value) || 0;
+    var gtype = document.getElementById('acct-g-type').value;
+    var cgst = 0, sgst = 0, igst = 0;
+    if (gtype === 'Intra' && rate > 0) {
+        cgst = +(taxable * (rate / 2) / 100).toFixed(2);
+        sgst = +(taxable * (rate / 2) / 100).toFixed(2);
+    } else if (gtype === 'Inter' && rate > 0) {
+        igst = +(taxable * rate / 100).toFixed(2);
+    }
+    var total = +(taxable + cgst + sgst + igst).toFixed(2);
+    var box = document.getElementById('acct-gst-calc-preview');
+    if (box) {
+        box.innerHTML =
+            '<span>Taxable: <strong>' + fmtAcctINR(taxable) + '</strong></span>' +
+            '<span>CGST: <strong>' + fmtAcctINR(cgst) + '</strong></span>' +
+            '<span>SGST: <strong>' + fmtAcctINR(sgst) + '</strong></span>' +
+            '<span>IGST: <strong>' + fmtAcctINR(igst) + '</strong></span>' +
+            '<span class="acct-grand">Grand Total: <strong id="acct-g-total-display">' + fmtAcctINR(total) + '</strong></span>';
+    }
+    return { taxable: taxable, rate: rate, gtype: gtype, cgst: cgst, sgst: sgst, igst: igst, total: total };
+}
+
+function addAcctJournalRow() {
+    var tbody = document.getElementById('acct-jrn-lines');
+    if (!tbody) return;
+    var tr = document.createElement('tr');
+    tr.innerHTML =
+        '<td><select class="jrn-ledger" style="width:100%;height:36px;border-radius:7px;border:1px solid var(--border-color);background:var(--input-bg);color:var(--text-dark);">' + ledgerOptionsHtml() + '</select></td>' +
+        '<td><input type="number" step="0.01" min="0" class="jrn-dr" placeholder="0.00" style="width:100%;height:36px;padding:0 8px;border-radius:7px;border:1px solid var(--border-color);background:var(--input-bg);color:var(--text-dark);"></td>' +
+        '<td><input type="number" step="0.01" min="0" class="jrn-cr" placeholder="0.00" style="width:100%;height:36px;padding:0 8px;border-radius:7px;border:1px solid var(--border-color);background:var(--input-bg);color:var(--text-dark);"></td>' +
+        '<td><input type="text" class="jrn-note" placeholder="Optional note" style="width:100%;height:36px;padding:0 8px;border-radius:7px;border:1px solid var(--border-color);background:var(--input-bg);color:var(--text-dark);"></td>' +
+        '<td style="text-align:center;"><button type="button" class="action-btn btn-delete" onclick="this.closest(\'tr\').remove();updateJournalTotals();">&times;</button></td>';
+    tr.querySelector('.jrn-dr').addEventListener('input', updateJournalTotals);
+    tr.querySelector('.jrn-cr').addEventListener('input', updateJournalTotals);
+    tbody.appendChild(tr);
+}
+
+function updateJournalTotals() {
+    var dr = 0, cr = 0;
+    document.querySelectorAll('#acct-jrn-lines tr').forEach(function(tr) {
+        dr += parseFloat(tr.querySelector('.jrn-dr').value) || 0;
+        cr += parseFloat(tr.querySelector('.jrn-cr').value) || 0;
+    });
+    var diff = +(dr - cr).toFixed(2);
+    var el = document.getElementById('acct-jrn-totals');
+    if (el) {
+        var bal = Math.abs(diff) < 0.01 && dr > 0;
+        el.textContent = 'Dr: ' + fmtAcctINR(dr) + ' | Cr: ' + fmtAcctINR(cr) + ' | Diff: ' + fmtAcctINR(Math.abs(diff)) + (bal ? ' (Balanced)' : '');
+        el.className = 'acct-jrn-totals ' + (bal ? 'balanced' : 'unbalanced');
+    }
+    return { dr: dr, cr: cr, diff: diff };
+}
+
+function prepareAcctVoucherForm() {
+    var dEl = document.getElementById('acct-v-date');
+    if (dEl && !dEl.value) dEl.value = new Date().toISOString().split('T')[0];
+    setAcctVoucherType(acctState.vtype);
+}
+
+function resetAcctVoucherForm() {
+    var form = document.getElementById('acct-voucher-form');
+    if (form) form.reset();
+    var jBody = document.getElementById('acct-jrn-lines');
+    if (jBody) jBody.innerHTML = '';
+    prepareAcctVoucherForm();
+}
+
+function bindAccountantControls() {
+    if (acctState.bound) return;
+    acctState.bound = true;
+
+    document.querySelectorAll('.acct-tab').forEach(function(btn) {
+        btn.addEventListener('click', function() { switchAcctTab(btn.getAttribute('data-acct-tab')); });
+    });
+    document.querySelectorAll('.acct-vtype-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() { setAcctVoucherType(btn.getAttribute('data-vtype')); });
+    });
+    document.querySelectorAll('.acct-rtab').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.acct-rtab').forEach(function(b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            acctState.reportTab = btn.getAttribute('data-rtab');
+            renderAcctReports();
+        });
+    });
+
+    ['acct-branch-filter', 'acct-date-from', 'acct-date-to'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener('change', function() {
+            acctState.branch = document.getElementById('acct-branch-filter').value;
+            acctState.dateFrom = document.getElementById('acct-date-from').value;
+            acctState.dateTo = document.getElementById('acct-date-to').value;
+            renderAcctActiveTab();
+        });
+    });
+
+    var refBtn = document.getElementById('acct-refresh-btn');
+    if (refBtn) refBtn.addEventListener('click', renderAccountantDashboard);
+
+    ['acct-g-taxable', 'acct-g-rate', 'acct-g-type'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener('input', updateGstPreview);
+        if (el) el.addEventListener('change', updateGstPreview);
+    });
+
+    var addJrnBtn = document.getElementById('acct-add-jrn-line');
+    if (addJrnBtn) addJrnBtn.addEventListener('click', addAcctJournalRow);
+
+    var dbType = document.getElementById('acct-db-type');
+    var dbSearch = document.getElementById('acct-db-search');
+    if (dbType) dbType.addEventListener('change', renderAcctDayBook);
+    if (dbSearch) dbSearch.addEventListener('input', renderAcctDayBook);
+
+    var cbSel = document.getElementById('acct-cb-ledger');
+    if (cbSel) cbSel.addEventListener('change', renderAcctCashBank);
+
+    var lgFilter = document.getElementById('acct-ledger-group-filter');
+    var lgSearch = document.getElementById('acct-ledger-search');
+    if (lgFilter) lgFilter.addEventListener('change', renderAcctLedgers);
+    if (lgSearch) lgSearch.addEventListener('input', renderAcctLedgers);
+
+    var vForm = document.getElementById('acct-voucher-form');
+    if (vForm) vForm.addEventListener('submit', handleAcctVoucherSubmit);
+
+    var lForm = document.getElementById('acct-ledger-form');
+    if (lForm) lForm.addEventListener('submit', handleAcctLedgerSubmit);
+}
+
+async function renderAccountantDashboard() {
+    bindAccountantControls();
+    showAcctError('');
+    try {
+        var res = await Promise.all([
+            db.from('acct_ledgers').select('*').order('group_name', { ascending: true }).order('name', { ascending: true }),
+            db.from('acct_vouchers').select('*').order('voucher_date', { ascending: false }).order('created_at', { ascending: false }),
+            db.from('acct_voucher_lines').select('*')
+        ]);
+        var err = res.find(function(r) { return r && r.error; });
+        if (err) throw err.error;
+
+        acctData.ledgers = res[0].data || [];
+        acctData.vouchers = res[1].data || [];
+        acctData.lines = res[2].data || [];
+
+        var statusEl = document.getElementById('acct-sync-status');
+        if (statusEl) {
+            statusEl.textContent = acctData.ledgers.length + ' ledgers • ' + acctData.vouchers.length + ' vouchers • Synced ' + formatDateDDMMYYYY(new Date());
+        }
+
+        renderAcctActiveTab();
+    } catch (e) {
+        showAcctError('Could not load accounting data: ' + (e && e.message ? e.message : 'Database error'));
+    }
+}
+
+function renderAcctActiveTab() {
+    switchAcctTab(acctState.tab || 'overview');
+}
+
+function voucherActionBtns(v) {
+    return '<button type="button" class="action-btn btn-edit" onclick="printAcctVoucher(\'' + v.id + '\')">Print</button>' +
+           '<button type="button" class="action-btn btn-delete" onclick="deleteAcctVoucher(\'' + v.id + '\')">Delete</button>';
+}
+
+function renderAcctOverview() {
+    var vList = getFilteredAcctVouchers();
+    var balMap = computeLedgerBalances(vList);
+
+    var cashBal = 0, bankBal = 0, income = 0, expense = 0;
+    Object.keys(balMap).forEach(function(id) {
+        var b = balMap[id];
+        if (b.ledger.group_name === 'Cash-in-Hand') cashBal += b.netDr;
+        if (b.ledger.group_name === 'Bank Accounts') bankBal += b.netDr;
+        if (b.ledger.nature === 'Income') income += (-b.netDr);
+        if (b.ledger.nature === 'Expense') expense += b.netDr;
+    });
+
+    var moneyIn = 0, inCnt = 0, moneyOut = 0, outCnt = 0, outGst = 0, inGst = 0;
+    vList.forEach(function(v) {
+        var amt = Number(v.total_amount || 0);
+        if (v.voucher_type === 'Receipt' || v.voucher_type === 'Sales') { moneyIn += amt; inCnt++; }
+        if (v.voucher_type === 'Payment' || v.voucher_type === 'Purchase') { moneyOut += amt; outCnt++; }
+        var tax = Number(v.cgst_amount || 0) + Number(v.sgst_amount || 0) + Number(v.igst_amount || 0);
+        if (v.voucher_type === 'Sales') outGst += tax;
+        if (v.voucher_type === 'Purchase') inGst += tax;
+    });
+
+    var pnl = income - expense;
+    var netGst = outGst - inGst;
+
+    document.getElementById('acct-kpi-cash').textContent = formatBalanceDrCr(cashBal);
+    document.getElementById('acct-kpi-bank').textContent = formatBalanceDrCr(bankBal);
+    document.getElementById('acct-kpi-in').textContent = fmtAcctINR(moneyIn);
+    document.getElementById('acct-kpi-in-sub').textContent = inCnt + ' receipt / sales entries';
+    document.getElementById('acct-kpi-out').textContent = fmtAcctINR(moneyOut);
+    document.getElementById('acct-kpi-out-sub').textContent = outCnt + ' payment / purchase entries';
+    document.getElementById('acct-kpi-pnl').textContent = (pnl >= 0 ? '' : '−') + fmtAcctINR(Math.abs(pnl));
+    document.getElementById('acct-kpi-pnl-sub').textContent = pnl >= 0 ? 'Net Profit (Income − Expense)' : 'Net Loss (Income − Expense)';
+    document.getElementById('acct-kpi-gst').textContent = fmtAcctINR(Math.max(0, netGst));
+    document.getElementById('acct-kpi-gst-sub').textContent = netGst < 0 ? ('ITC Credit: ' + fmtAcctINR(Math.abs(netGst))) : ('Output ' + fmtAcctINR(outGst) + ' − ITC ' + fmtAcctINR(inGst));
+
+    var tbody = document.getElementById('acct-recent-body');
+    if (!tbody) return;
+    if (!vList.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="rank-empty">No vouchers recorded yet. Use Quick Voucher Entry above to post your first entry.</td></tr>';
+        return;
+    }
+    tbody.innerHTML = vList.slice(0, 12).map(function(v) {
+        return '<tr>' +
+            '<td>' + formatDateOnlyDDMMYYYY(v.voucher_date) + '</td>' +
+            '<td><strong>' + escapeAnalyticsHtml(v.voucher_no) + '</strong></td>' +
+            '<td><span class="acct-badge ' + v.voucher_type + '">' + v.voucher_type + '</span></td>' +
+            '<td>' + escapeAnalyticsHtml(v.party_name || v.narration || '—') + '</td>' +
+            '<td>' + escapeAnalyticsHtml(v.branch || 'Gondia HQ') + '</td>' +
+            '<td><strong>' + fmtAcctINR(v.total_amount) + '</strong></td>' +
+            '<td>' + voucherActionBtns(v) + '</td>' +
+        '</tr>';
+    }).join('');
+}
+
+async function handleAcctVoucherSubmit(e) {
+    e.preventDefault();
+    showAcctError('');
+    var btn = document.getElementById('acct-v-submit-btn');
+    var vtype = acctState.vtype;
+    var vdate = document.getElementById('acct-v-date').value;
+    var branch = document.getElementById('acct-v-branch').value;
+    var mode = document.getElementById('acct-v-mode').value;
+    var refNo = document.getElementById('acct-v-ref').value.trim();
+    var narration = document.getElementById('acct-v-narration').value.trim();
+    var voucherNo = nextVoucherNumber(vtype);
+
+    var header = {
+        voucher_no: voucherNo,
+        voucher_type: vtype,
+        voucher_date: vdate,
+        branch: branch,
+        payment_mode: mode,
+        reference_no: refNo || null,
+        narration: narration || null,
+        created_by_id: currentUser && currentUser.id ? currentUser.id : null,
+        created_by_name: currentUser ? currentUser.name : 'Accountant'
+    };
+    var lines = [];
+
+    if (vtype === 'Payment' || vtype === 'Receipt' || vtype === 'Contra') {
+        var fromId = document.getElementById('acct-v-from').value;
+        var toId = document.getElementById('acct-v-to').value;
+        var amount = parseFloat(document.getElementById('acct-v-amount').value);
+        if (!fromId || !toId || !(amount > 0)) { showAcctError('Please select both accounts and enter a valid amount.'); return; }
+        if (fromId === toId) { showAcctError('From account and To account cannot be the same.'); return; }
+        var fromL = getLedgerById(fromId);
+        var toL = getLedgerById(toId);
+        header.party_name = vtype === 'Payment' ? (toL ? toL.name : '') : (fromL ? fromL.name : '');
+        header.taxable_amount = amount;
+        header.total_amount = amount;
+        header.gst_type = 'None';
+        lines.push({ ledger_id: toId, dr_amount: amount, cr_amount: 0, line_note: narration || null });
+        lines.push({ ledger_id: fromId, dr_amount: 0, cr_amount: amount, line_note: narration || null });
+    } else if (vtype === 'Sales' || vtype === 'Purchase') {
+        var calc = updateGstPreview();
+        var partyId = document.getElementById('acct-g-party').value;
+        var headId = document.getElementById('acct-g-head').value;
+        if (!partyId || !headId || !(calc.taxable > 0)) { showAcctError('Select party, account head, and enter taxable amount.'); return; }
+        var partyL = getLedgerById(partyId);
+        header.party_name = partyL ? partyL.name : '';
+        header.party_gstin = document.getElementById('acct-g-gstin').value.trim() || null;
+        header.hsn_sac = document.getElementById('acct-g-hsn').value.trim() || null;
+        header.taxable_amount = calc.taxable;
+        header.gst_rate = calc.gtype === 'None' ? 0 : calc.rate;
+        header.gst_type = calc.gtype;
+        header.cgst_amount = calc.cgst;
+        header.sgst_amount = calc.sgst;
+        header.igst_amount = calc.igst;
+        header.total_amount = calc.total;
+
+        var cgstL = getLedgerByName('CGST Payable / Input A/c');
+        var sgstL = getLedgerByName('SGST Payable / Input A/c');
+        var igstL = getLedgerByName('IGST Payable / Input A/c');
+
+        if (vtype === 'Sales') {
+            lines.push({ ledger_id: partyId, dr_amount: calc.total, cr_amount: 0, line_note: 'Sales invoice' });
+            lines.push({ ledger_id: headId, dr_amount: 0, cr_amount: calc.taxable, line_note: 'Taxable sales' });
+            if (calc.cgst > 0 && cgstL) lines.push({ ledger_id: cgstL.id, dr_amount: 0, cr_amount: calc.cgst, line_note: 'Output CGST' });
+            if (calc.sgst > 0 && sgstL) lines.push({ ledger_id: sgstL.id, dr_amount: 0, cr_amount: calc.sgst, line_note: 'Output SGST' });
+            if (calc.igst > 0 && igstL) lines.push({ ledger_id: igstL.id, dr_amount: 0, cr_amount: calc.igst, line_note: 'Output IGST' });
+        } else {
+            lines.push({ ledger_id: headId, dr_amount: calc.taxable, cr_amount: 0, line_note: 'Taxable purchase' });
+            if (calc.cgst > 0 && cgstL) lines.push({ ledger_id: cgstL.id, dr_amount: calc.cgst, cr_amount: 0, line_note: 'Input CGST' });
+            if (calc.sgst > 0 && sgstL) lines.push({ ledger_id: sgstL.id, dr_amount: calc.sgst, cr_amount: 0, line_note: 'Input SGST' });
+            if (calc.igst > 0 && igstL) lines.push({ ledger_id: igstL.id, dr_amount: calc.igst, cr_amount: 0, line_note: 'Input IGST' });
+            lines.push({ ledger_id: partyId, dr_amount: 0, cr_amount: calc.total, line_note: 'Supplier bill' });
+        }
+    } else {
+        var totals = updateJournalTotals();
+        if (totals.dr <= 0 || Math.abs(totals.diff) >= 0.01) {
+            showAcctError('Journal entry must be balanced (Total Debit must equal Total Credit and be > 0).');
+            return;
+        }
+        document.querySelectorAll('#acct-jrn-lines tr').forEach(function(tr) {
+            var lid = tr.querySelector('.jrn-ledger').value;
+            var d = parseFloat(tr.querySelector('.jrn-dr').value) || 0;
+            var c = parseFloat(tr.querySelector('.jrn-cr').value) || 0;
+            var note = tr.querySelector('.jrn-note').value.trim() || null;
+            if (lid && (d > 0 || c > 0)) lines.push({ ledger_id: lid, dr_amount: d, cr_amount: c, line_note: note });
+        });
+        header.party_name = 'Journal Adjustment';
+        header.taxable_amount = totals.dr;
+        header.total_amount = totals.dr;
+        header.gst_type = 'None';
+    }
+
+    btn.disabled = true; btn.textContent = 'Saving...';
+    try {
+        var ins = await db.from('acct_vouchers').insert([header]).select().single();
+        if (ins.error) throw ins.error;
+        var voucherId = ins.data.id;
+        var linePayload = lines.map(function(ln) { return Object.assign({ voucher_id: voucherId }, ln); });
+        var lIns = await db.from('acct_voucher_lines').insert(linePayload);
+        if (lIns.error) {
+            await db.from('acct_vouchers').delete().eq('id', voucherId);
+            throw lIns.error;
+        }
+        showAcctToast(vtype + ' voucher ' + voucherNo + ' saved (' + fmtAcctINR(header.total_amount) + ').');
+        resetAcctVoucherForm();
+        await renderAccountantDashboard();
+    } catch (err) {
+        showAcctError('Failed to save voucher: ' + (err && err.message ? err.message : 'Unknown error'));
+    } finally {
+        btn.disabled = false; btn.textContent = 'Save Voucher';
+    }
+}
+
+async function deleteAcctVoucher(id) {
+    if (!confirm('Delete this voucher permanently? This updates all ledgers and reports.')) return;
+    var res = await db.from('acct_vouchers').delete().eq('id', id);
+    if (res.error) { showAcctError('Delete failed: ' + res.error.message); return; }
+    showAcctToast('Voucher deleted.');
+    await renderAccountantDashboard();
+}
+
+function renderAcctDayBook() {
+    var typeFilter = document.getElementById('acct-db-type').value;
+    var search = (document.getElementById('acct-db-search').value || '').trim().toLowerCase();
+    var list = getFilteredAcctVouchers().filter(function(v) {
+        if (typeFilter !== 'all' && v.voucher_type !== typeFilter) return false;
+        if (search) {
+            var hay = (v.voucher_no + ' ' + (v.party_name || '') + ' ' + (v.reference_no || '') + ' ' + (v.narration || '')).toLowerCase();
+            if (!hay.includes(search)) return false;
+        }
+        return true;
+    });
+    var tbody = document.getElementById('acct-daybook-body');
+    if (!tbody) return;
+    if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="rank-empty">No vouchers match your current filter.</td></tr>';
+        return;
+    }
+    tbody.innerHTML = list.map(function(v) {
+        return '<tr>' +
+            '<td>' + formatDateOnlyDDMMYYYY(v.voucher_date) + '</td>' +
+            '<td><strong>' + escapeAnalyticsHtml(v.voucher_no) + '</strong></td>' +
+            '<td><span class="acct-badge ' + v.voucher_type + '">' + v.voucher_type + '</span></td>' +
+            '<td>' + escapeAnalyticsHtml(v.party_name || '—') + (v.narration ? '<br><small style="color:var(--text-light);">' + escapeAnalyticsHtml(v.narration) + '</small>' : '') + '</td>' +
+            '<td>' + escapeAnalyticsHtml(v.payment_mode || '—') + (v.reference_no ? '<br><small>' + escapeAnalyticsHtml(v.reference_no) + '</small>' : '') + '</td>' +
+            '<td>' + escapeAnalyticsHtml(v.branch || 'Gondia HQ') + '</td>' +
+            '<td><strong>' + fmtAcctINR(v.total_amount) + '</strong></td>' +
+            '<td>' + voucherActionBtns(v) + '</td>' +
+        '</tr>';
+    }).join('');
+}
+
+function buildLedgerStatement(ledgerId) {
+    var ledger = getLedgerById(ledgerId);
+    if (!ledger) return null;
+    var opDr = ledger.opening_type === 'Dr' ? Number(ledger.opening_balance || 0) : 0;
+    var opCr = ledger.opening_type === 'Cr' ? Number(ledger.opening_balance || 0) : 0;
+    var running = opDr - opCr;
+    var vMap = {};
+    getFilteredAcctVouchers().forEach(function(v) { vMap[v.id] = v; });
+
+    var rows = acctData.lines.filter(function(ln) {
+        return ln.ledger_id === ledgerId && vMap[ln.voucher_id];
+    }).map(function(ln) {
+        var v = vMap[ln.voucher_id];
+        return {
+            date: v.voucher_date,
+            created: v.created_at,
+            voucherNo: v.voucher_no,
+            type: v.voucher_type,
+            particulars: v.party_name || v.narration || ln.line_note || v.voucher_type,
+            dr: Number(ln.dr_amount || 0),
+            cr: Number(ln.cr_amount || 0)
+        };
+    }).sort(function(a, b) {
+        if (a.date !== b.date) return a.date.localeCompare(b.date);
+        return String(a.created).localeCompare(String(b.created));
+    });
+
+    var totDr = 0, totCr = 0;
+    rows.forEach(function(r) {
+        running += (r.dr - r.cr);
+        totDr += r.dr;
+        totCr += r.cr;
+        r.balance = running;
+    });
+
+    return { ledger: ledger, openingNet: opDr - opCr, totDr: totDr, totCr: totCr, closingNet: running, rows: rows };
+}
+
+function renderAcctCashBank() {
+    var sel = document.getElementById('acct-cb-ledger');
+    if (!sel) return;
+    var prevVal = sel.value;
+    var cbLedgers = acctData.ledgers.filter(function(l) { return l.group_name === 'Cash-in-Hand' || l.group_name === 'Bank Accounts'; });
+    sel.innerHTML = cbLedgers.map(function(l) {
+        return '<option value="' + l.id + '">' + escapeAnalyticsHtml(l.name) + ' (' + l.group_name + ')</option>';
+    }).join('');
+    if (prevVal && cbLedgers.some(function(l) { return l.id === prevVal; })) sel.value = prevVal;
+
+    var st = buildLedgerStatement(sel.value);
+    var sumEl = document.getElementById('acct-cb-summary');
+    var tbody = document.getElementById('acct-cb-body');
+    if (!st || !tbody) return;
+    sumEl.innerHTML =
+        '<div class="acct-cb-pill">Opening:<strong>' + formatBalanceDrCr(st.openingNet) + '</strong></div>' +
+        '<div class="acct-cb-pill">Total In (Dr):<strong>' + fmtAcctINR(st.totDr) + '</strong></div>' +
+        '<div class="acct-cb-pill">Total Out (Cr):<strong>' + fmtAcctINR(st.totCr) + '</strong></div>' +
+        '<div class="acct-cb-pill">Closing Balance:<strong>' + formatBalanceDrCr(st.closingNet) + '</strong></div>';
+
+    if (!st.rows.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="rank-empty">No transactions in this account for the selected period.</td></tr>';
+        return;
+    }
+    tbody.innerHTML = st.rows.map(function(r) {
+        return '<tr>' +
+            '<td>' + formatDateOnlyDDMMYYYY(r.date) + '</td>' +
+            '<td><strong>' + escapeAnalyticsHtml(r.voucherNo) + '</strong></td>' +
+            '<td><span class="acct-badge ' + r.type + '">' + r.type + '</span></td>' +
+            '<td>' + escapeAnalyticsHtml(r.particulars) + '</td>' +
+            '<td class="acct-amt-dr">' + (r.dr > 0 ? fmtAcctINR(r.dr) : '—') + '</td>' +
+            '<td class="acct-amt-cr">' + (r.cr > 0 ? fmtAcctINR(r.cr) : '—') + '</td>' +
+            '<td><strong>' + formatBalanceDrCr(r.balance) + '</strong></td>' +
+        '</tr>';
+    }).join('');
+}
+
+function renderAcctLedgers() {
+    var gf = document.getElementById('acct-ledger-group-filter').value;
+    var q = (document.getElementById('acct-ledger-search').value || '').trim().toLowerCase();
+    var balMap = computeLedgerBalances(getFilteredAcctVouchers());
+    var list = acctData.ledgers.filter(function(l) {
+        if (gf !== 'all' && l.group_name !== gf) return false;
+        if (q) {
+            var hay = (l.name + ' ' + (l.phone || '') + ' ' + (l.gstin || '') + ' ' + l.group_name).toLowerCase();
+            if (!hay.includes(q)) return false;
+        }
+        return true;
+    });
+
+    var tbody = document.getElementById('acct-ledgers-body');
+    if (!tbody) return;
+    tbody.innerHTML = list.map(function(l) {
+        var b = balMap[l.id] || { netDr: 0 };
+        var opTxt = fmtAcctINR(l.opening_balance) + ' ' + l.opening_type;
+        var contact = [l.gstin, l.phone].filter(Boolean).join(' • ') || '—';
+        return '<tr>' +
+            '<td><strong>' + escapeAnalyticsHtml(l.name) + '</strong></td>' +
+            '<td>' + escapeAnalyticsHtml(l.group_name) + '</td>' +
+            '<td>' + opTxt + '</td>' +
+            '<td>' + escapeAnalyticsHtml(contact) + '</td>' +
+            '<td><strong>' + formatBalanceDrCr(b.netDr) + '</strong></td>' +
+            '<td>' +
+                '<button type="button" class="action-btn btn-edit" onclick="openAcctStmtModal(\'' + l.id + '\')">Statement</button>' +
+                '<button type="button" class="action-btn" style="background:var(--surface-subtle);color:var(--text-dark);" onclick="openAcctLedgerModal(\'' + l.id + '\')">Edit</button>' +
+            '</td>' +
+        '</tr>';
+    }).join('');
+}
+
+function openAcctLedgerModal(ledgerId) {
+    var l = ledgerId ? getLedgerById(ledgerId) : null;
+    document.getElementById('acct-ledger-modal-title').textContent = l ? 'Edit Ledger' : 'New Ledger / Party';
+    document.getElementById('acct-l-id').value = l ? l.id : '';
+    document.getElementById('acct-l-name').value = l ? l.name : '';
+    document.getElementById('acct-l-group').value = l ? l.group_name : 'Sundry Debtors';
+    document.getElementById('acct-l-branch').value = l ? (l.branch || 'Gondia HQ') : 'Gondia HQ';
+    document.getElementById('acct-l-opening').value = l ? l.opening_balance : 0;
+    document.getElementById('acct-l-optype').value = l ? l.opening_type : 'Dr';
+    document.getElementById('acct-l-gstin').value = l ? (l.gstin || '') : '';
+    document.getElementById('acct-l-phone').value = l ? (l.phone || '') : '';
+    document.getElementById('acct-l-address').value = l ? (l.address || '') : '';
+    var m = document.getElementById('acct-ledger-modal');
+    m.style.display = 'flex';
+    m.classList.add('active');
+}
+
+function closeAcctLedgerModal() {
+    var m = document.getElementById('acct-ledger-modal');
+    m.style.display = 'none';
+    m.classList.remove('active');
+}
+
+async function handleAcctLedgerSubmit(e) {
+    e.preventDefault();
+    var id = document.getElementById('acct-l-id').value;
+    var gname = document.getElementById('acct-l-group').value;
+    var payload = {
+        name: document.getElementById('acct-l-name').value.trim(),
+        group_name: gname,
+        nature: ACCT_GROUP_NATURE[gname] || 'Asset',
+        branch: document.getElementById('acct-l-branch').value,
+        opening_balance: parseFloat(document.getElementById('acct-l-opening').value) || 0,
+        opening_type: document.getElementById('acct-l-optype').value,
+        gstin: document.getElementById('acct-l-gstin').value.trim() || null,
+        phone: document.getElementById('acct-l-phone').value.trim() || null,
+        address: document.getElementById('acct-l-address').value.trim() || null
+    };
+    var res = id
+        ? await db.from('acct_ledgers').update(payload).eq('id', id)
+        : await db.from('acct_ledgers').insert([payload]);
+    if (res.error) { showAcctError('Ledger save failed: ' + res.error.message); return; }
+    closeAcctLedgerModal();
+    showAcctToast('Ledger "' + payload.name + '" saved.');
+    await renderAccountantDashboard();
+}
+
+function openAcctStmtModal(ledgerId) {
+    acctState.modalLedgerId = ledgerId;
+    var st = buildLedgerStatement(ledgerId);
+    if (!st) return;
+    document.getElementById('acct-stmt-title').textContent = st.ledger.name + ' (' + st.ledger.group_name + ')';
+    document.getElementById('acct-stmt-summary').innerHTML =
+        '<div class="acct-cb-pill">Opening:<strong>' + formatBalanceDrCr(st.openingNet) + '</strong></div>' +
+        '<div class="acct-cb-pill">Total Dr:<strong>' + fmtAcctINR(st.totDr) + '</strong></div>' +
+        '<div class="acct-cb-pill">Total Cr:<strong>' + fmtAcctINR(st.totCr) + '</strong></div>' +
+        '<div class="acct-cb-pill">Closing:<strong>' + formatBalanceDrCr(st.closingNet) + '</strong></div>';
+    document.getElementById('acct-stmt-body').innerHTML = st.rows.length
+        ? st.rows.map(function(r) {
+            return '<tr><td>' + formatDateOnlyDDMMYYYY(r.date) + '</td><td><strong>' + escapeAnalyticsHtml(r.voucherNo) + '</strong></td><td><span class="acct-badge ' + r.type + '">' + r.type + '</span></td><td>' + escapeAnalyticsHtml(r.particulars) + '</td><td class="acct-amt-dr">' + (r.dr > 0 ? fmtAcctINR(r.dr) : '—') + '</td><td class="acct-amt-cr">' + (r.cr > 0 ? fmtAcctINR(r.cr) : '—') + '</td><td><strong>' + formatBalanceDrCr(r.balance) + '</strong></td></tr>';
+        }).join('')
+        : '<tr><td colspan="7" class="rank-empty">No transactions found for this ledger.</td></tr>';
+    var m = document.getElementById('acct-stmt-modal');
+    m.style.display = 'flex';
+    m.classList.add('active');
+}
+
+function closeAcctStmtModal() {
+    var m = document.getElementById('acct-stmt-modal');
+    m.style.display = 'none';
+    m.classList.remove('active');
+}
+
+function renderAcctReports() {
+    var out = document.getElementById('acct-report-output');
+    if (!out) return;
+    var vList = getFilteredAcctVouchers();
+    var balMap = computeLedgerBalances(vList);
+
+    if (acctState.reportTab === 'trial') {
+        var totDr = 0, totCr = 0;
+        var csvRows = [];
+        var rowsHtml = Object.keys(balMap).map(function(id) {
+            var b = balMap[id];
+            var cDr = b.netDr > 0 ? b.netDr : 0;
+            var cCr = b.netDr < 0 ? -b.netDr : 0;
+            if (b.opDr === 0 && b.opCr === 0 && b.dr === 0 && b.cr === 0) return '';
+            totDr += cDr; totCr += cCr;
+            csvRows.push([b.ledger.name, b.ledger.group_name, cDr.toFixed(2), cCr.toFixed(2)]);
+            return '<tr><td><strong>' + escapeAnalyticsHtml(b.ledger.name) + '</strong></td><td>' + escapeAnalyticsHtml(b.ledger.group_name) + '</td><td>' + (cDr > 0 ? fmtAcctINR(cDr) : '—') + '</td><td>' + (cCr > 0 ? fmtAcctINR(cCr) : '—') + '</td></tr>';
+        }).join('');
+        acctState.lastReportName = 'trial_balance.csv';
+        acctState.lastReportHeaders = ['Ledger', 'Group', 'Closing Dr', 'Closing Cr'];
+        acctState.lastReportRows = csvRows;
+        var balanced = Math.abs(totDr - totCr) < 0.05;
+        out.innerHTML = '<div class="table-container"><table><thead><tr><th>Ledger</th><th>Group</th><th>Debit (₹)</th><th>Credit (₹)</th></tr></thead><tbody>' +
+            (rowsHtml || '<tr><td colspan="4" class="rank-empty">No balances yet.</td></tr>') +
+            '<tr style="font-weight:800;background:var(--table-header);"><td colspan="2">Total (' + (balanced ? 'Balanced' : 'Diff: ' + fmtAcctINR(Math.abs(totDr - totCr))) + ')</td><td>' + fmtAcctINR(totDr) + '</td><td>' + fmtAcctINR(totCr) + '</td></tr></tbody></table></div>';
+    } else if (acctState.reportTab === 'pnl') {
+        var expRows = [], incRows = [], totExp = 0, totInc = 0, csv = [];
+        Object.keys(balMap).forEach(function(id) {
+            var b = balMap[id];
+            if (b.ledger.nature === 'Expense' && b.netDr !== 0) {
+                totExp += b.netDr;
+                expRows.push('<tr><td>' + escapeAnalyticsHtml(b.ledger.name) + '</td><td><strong>' + fmtAcctINR(b.netDr) + '</strong></td></tr>');
+                csv.push(['Expense', b.ledger.name, b.netDr.toFixed(2)]);
+            }
+            if (b.ledger.nature === 'Income' && b.netDr !== 0) {
+                var amt = -b.netDr;
+                totInc += amt;
+                incRows.push('<tr><td>' + escapeAnalyticsHtml(b.ledger.name) + '</td><td><strong>' + fmtAcctINR(amt) + '</strong></td></tr>');
+                csv.push(['Income', b.ledger.name, amt.toFixed(2)]);
+            }
+        });
+        var netProfit = totInc - totExp;
+        acctState.lastReportName = 'profit_and_loss.csv';
+        acctState.lastReportHeaders = ['Type', 'Ledger', 'Amount'];
+        acctState.lastReportRows = csv;
+        out.innerHTML = '<div class="acct-split-reports">' +
+            '<div class="table-container"><table><thead><tr><th>Expenses</th><th>Amount (₹)</th></tr></thead><tbody>' + (expRows.join('') || '<tr><td colspan="2" class="rank-empty">No expenses yet.</td></tr>') + (netProfit > 0 ? '<tr><td><strong>Net Profit</strong></td><td class="acct-amt-dr">' + fmtAcctINR(netProfit) + '</td></tr>' : '') + '<tr style="font-weight:800;"><td>Total</td><td>' + fmtAcctINR(Math.max(totExp, totInc)) + '</td></tr></tbody></table></div>' +
+            '<div class="table-container"><table><thead><tr><th>Incomes</th><th>Amount (₹)</th></tr></thead><tbody>' + (incRows.join('') || '<tr><td colspan="2" class="rank-empty">No income yet.</td></tr>') + (netProfit < 0 ? '<tr><td><strong>Net Loss</strong></td><td class="acct-amt-cr">' + fmtAcctINR(Math.abs(netProfit)) + '</td></tr>' : '') + '<tr style="font-weight:800;"><td>Total</td><td>' + fmtAcctINR(Math.max(totExp, totInc)) + '</td></tr></tbody></table></div>' +
+        '</div>';
+    } else if (acctState.reportTab === 'bs') {
+        var liabRows = [], assetRows = [], totLiab = 0, totAsset = 0, incSum = 0, expSum = 0, bsCsv = [];
+        Object.keys(balMap).forEach(function(id) {
+            var b = balMap[id];
+            if (b.ledger.nature === 'Income') incSum += (-b.netDr);
+            if (b.ledger.nature === 'Expense') expSum += b.netDr;
+            if (b.ledger.nature === 'Asset' && Math.abs(b.netDr) > 0.005) {
+                totAsset += b.netDr;
+                assetRows.push('<tr><td>' + escapeAnalyticsHtml(b.ledger.name) + '</td><td><strong>' + fmtAcctINR(b.netDr) + '</strong></td></tr>');
+                bsCsv.push(['Asset', b.ledger.name, b.netDr.toFixed(2)]);
+            }
+            if (b.ledger.nature === 'Liability' && Math.abs(b.netDr) > 0.005) {
+                var lv = -b.netDr;
+                totLiab += lv;
+                liabRows.push('<tr><td>' + escapeAnalyticsHtml(b.ledger.name) + '</td><td><strong>' + fmtAcctINR(lv) + '</strong></td></tr>');
+                bsCsv.push(['Liability', b.ledger.name, lv.toFixed(2)]);
+            }
+        });
+        var np = incSum - expSum;
+        if (Math.abs(np) > 0.005) {
+            totLiab += np;
+            liabRows.push('<tr><td><strong>Current Period ' + (np >= 0 ? 'Net Profit' : 'Net Loss') + '</strong></td><td><strong>' + fmtAcctINR(np) + '</strong></td></tr>');
+        }
+        acctState.lastReportName = 'balance_sheet.csv';
+        acctState.lastReportHeaders = ['Section', 'Ledger', 'Amount'];
+        acctState.lastReportRows = bsCsv;
+        out.innerHTML = '<div class="acct-split-reports">' +
+            '<div class="table-container"><table><thead><tr><th>Liabilities &amp; Capital</th><th>Amount (₹)</th></tr></thead><tbody>' + (liabRows.join('') || '<tr><td colspan="2" class="rank-empty">No liabilities yet.</td></tr>') + '<tr style="font-weight:800;"><td>Total</td><td>' + fmtAcctINR(totLiab) + '</td></tr></tbody></table></div>' +
+            '<div class="table-container"><table><thead><tr><th>Assets</th><th>Amount (₹)</th></tr></thead><tbody>' + (assetRows.join('') || '<tr><td colspan="2" class="rank-empty">No assets yet.</td></tr>') + '<tr style="font-weight:800;"><td>Total</td><td>' + fmtAcctINR(totAsset) + '</td></tr></tbody></table></div>' +
+        '</div>';
+    } else {
+        var gstList = vList.filter(function(v) { return v.voucher_type === 'Sales' || v.voucher_type === 'Purchase'; });
+        var oC = 0, oS = 0, oI = 0, iC = 0, iS = 0, iI = 0, gCsv = [];
+        var gRows = gstList.map(function(v) {
+            var cg = Number(v.cgst_amount || 0), sg = Number(v.sgst_amount || 0), ig = Number(v.igst_amount || 0);
+            if (v.voucher_type === 'Sales') { oC += cg; oS += sg; oI += ig; }
+            else { iC += cg; iS += sg; iI += ig; }
+            gCsv.push([formatDateOnlyDDMMYYYY(v.voucher_date), v.voucher_no, v.voucher_type, v.party_name || '', v.party_gstin || 'B2C', v.hsn_sac || '', v.taxable_amount, v.gst_rate + '%', cg, sg, ig, v.total_amount]);
+            return '<tr><td>' + formatDateOnlyDDMMYYYY(v.voucher_date) + '</td><td><strong>' + escapeAnalyticsHtml(v.voucher_no) + '</strong></td><td><span class="acct-badge ' + v.voucher_type + '">' + v.voucher_type + '</span></td><td>' + escapeAnalyticsHtml(v.party_name || '—') + '<br><small>' + escapeAnalyticsHtml(v.party_gstin || 'B2C') + '</small></td><td>' + fmtAcctINR(v.taxable_amount) + '</td><td>' + v.gst_rate + '%</td><td>' + fmtAcctINR(cg + sg + ig) + '</td><td><strong>' + fmtAcctINR(v.total_amount) + '</strong></td></tr>';
+        }).join('');
+        acctState.lastReportName = 'gst_summary.csv';
+        acctState.lastReportHeaders = ['Date', 'Voucher No', 'Type', 'Party', 'GSTIN', 'HSN/SAC', 'Taxable', 'Rate', 'CGST', 'SGST', 'IGST', 'Total'];
+        acctState.lastReportRows = gCsv;
+        out.innerHTML =
+            '<div class="acct-cb-summary">' +
+                '<div class="acct-cb-pill">Output GST (Sales):<strong>' + fmtAcctINR(oC + oS + oI) + '</strong></div>' +
+                '<div class="acct-cb-pill">Input GST (ITC):<strong>' + fmtAcctINR(iC + iS + iI) + '</strong></div>' +
+                '<div class="acct-cb-pill">Net CGST:<strong>' + fmtAcctINR(oC - iC) + '</strong></div>' +
+                '<div class="acct-cb-pill">Net SGST:<strong>' + fmtAcctINR(oS - iS) + '</strong></div>' +
+                '<div class="acct-cb-pill">Net IGST:<strong>' + fmtAcctINR(oI - iI) + '</strong></div>' +
+            '</div>' +
+            '<div class="table-container"><table><thead><tr><th>Date</th><th>Bill No</th><th>Type</th><th>Party / GSTIN</th><th>Taxable</th><th>Rate</th><th>GST</th><th>Total</th></tr></thead><tbody>' + (gRows || '<tr><td colspan="8" class="rank-empty">No GST Sales or Purchase bills recorded yet.</td></tr>') + '</tbody></table></div>';
+    }
+}
+
+function exportAcctDayBookCSV() {
+    var rows = getFilteredAcctVouchers().map(function(v) {
+        return [formatDateOnlyDDMMYYYY(v.voucher_date), v.voucher_no, v.voucher_type, v.party_name || '', v.payment_mode || '', v.reference_no || '', v.branch || '', v.taxable_amount, v.cgst_amount, v.sgst_amount, v.igst_amount, v.total_amount, v.narration || ''];
+    });
+    downloadCSV('day_book.csv', ['Date', 'Voucher No', 'Type', 'Party', 'Mode', 'Ref No', 'Branch', 'Taxable', 'CGST', 'SGST', 'IGST', 'Total', 'Narration'], rows);
+}
+
+function exportCurrentStatementCSV(source) {
+    var lid = source === 'modal' ? acctState.modalLedgerId : document.getElementById('acct-cb-ledger').value;
+    var st = buildLedgerStatement(lid);
+    if (!st) return;
+    var rows = st.rows.map(function(r) {
+        return [formatDateOnlyDDMMYYYY(r.date), r.voucherNo, r.type, r.particulars, r.dr, r.cr, r.balance.toFixed(2)];
+    });
+    downloadCSV(st.ledger.name.replace(/[^a-z0-9]/gi, '_') + '_statement.csv', ['Date', 'Voucher No', 'Type', 'Particulars', 'Debit', 'Credit', 'Running Balance (Net Dr)'], rows);
+}
+
+function exportAcctReportCSV() {
+    downloadCSV(acctState.lastReportName, acctState.lastReportHeaders, acctState.lastReportRows);
+}
+
+function printAcctVoucher(voucherId) {
+    var v = acctData.vouchers.find(function(x) { return x.id === voucherId; });
+    if (!v) return;
+    var vLines = acctData.lines.filter(function(ln) { return ln.voucher_id === voucherId; });
+    var linesHtml = vLines.map(function(ln) {
+        var l = getLedgerById(ln.ledger_id);
+        return '<tr><td>' + escapeAnalyticsHtml(l ? l.name : 'Account') + '</td><td>' + (Number(ln.dr_amount) > 0 ? fmtAcctINR(ln.dr_amount) : '—') + '</td><td>' + (Number(ln.cr_amount) > 0 ? fmtAcctINR(ln.cr_amount) : '—') + '</td></tr>';
+    }).join('');
+    document.getElementById('acct-print-body').innerHTML =
+        '<div class="acct-slip">' +
+            '<div class="acct-slip-head"><div><h2 style="margin:0;color:var(--primary-red);">MODEL AUTOMOBILES</h2><small>Gondia &bull; Authorized Swaraj Dealership &bull; Ph: 8830207498</small></div><div style="text-align:right;"><strong>' + v.voucher_type.toUpperCase() + ' VOUCHER</strong><br><small>' + escapeAnalyticsHtml(v.voucher_no) + '</small></div></div>' +
+            '<div class="acct-slip-meta">' +
+                '<div><strong>Date:</strong> ' + formatDateOnlyDDMMYYYY(v.voucher_date) + '</div>' +
+                '<div><strong>Branch:</strong> ' + escapeAnalyticsHtml(v.branch || 'Gondia HQ') + '</div>' +
+                '<div><strong>Party:</strong> ' + escapeAnalyticsHtml(v.party_name || '—') + '</div>' +
+                '<div><strong>Payment Mode:</strong> ' + escapeAnalyticsHtml(v.payment_mode || '—') + '</div>' +
+                (v.party_gstin ? '<div><strong>Party GSTIN:</strong> ' + escapeAnalyticsHtml(v.party_gstin) + '</div>' : '') +
+                (v.reference_no ? '<div><strong>Ref / Bill No:</strong> ' + escapeAnalyticsHtml(v.reference_no) + '</div>' : '') +
+            '</div>' +
+            '<table style="width:100%;min-width:0;border-collapse:collapse;"><thead><tr><th>Account</th><th>Debit (₹)</th><th>Credit (₹)</th></tr></thead><tbody>' + linesHtml + '</tbody></table>' +
+            (v.narration ? '<p style="margin-top:12px;font-size:0.84rem;"><strong>Narration:</strong> ' + escapeAnalyticsHtml(v.narration) + '</p>' : '') +
+            '<div style="display:flex;justify-content:space-between;margin-top:28px;font-size:0.8rem;color:var(--text-light);"><span>Prepared By: ' + escapeAnalyticsHtml(v.created_by_name || 'Accountant') + '</span><span>Authorized Signatory</span></div>' +
+        '</div>';
+    var m = document.getElementById('acct-print-modal');
+    m.style.display = 'flex';
+    m.classList.add('active');
+}
+
 // Init
 initLogin();
-// Force Vercel deployment (v13)
+// Force Vercel deployment (v24)

@@ -16,7 +16,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="styles.css?v=21">
+    <link rel="stylesheet" href="styles.css?v=24">
 
     <!-- Google Translate Script -->
     <script type="text/javascript">
@@ -136,12 +136,12 @@
                         </div>
                         <div class="hero-stat-div"></div>
                         <div class="hero-stat">
-                            <div class="hero-stat-num">4</div>
+                            <div class="hero-stat-num">5</div>
                             <div class="hero-stat-lbl">Branches</div>
                         </div>
                         <div class="hero-stat-div"></div>
                         <div class="hero-stat">
-                            <div class="hero-stat-num">7</div>
+                            <div class="hero-stat-num">8</div>
                             <div class="hero-stat-lbl">Role Portals</div>
                         </div>
                     </div>
@@ -215,6 +215,7 @@
                         <span>Saundad</span>
                         <span>Arjuni Moregaon</span>
                         <span>Amgaon</span>
+                        <span>Tirora</span>
                     </div>
                 </div>
 
@@ -376,6 +377,7 @@
                                 <option value="Salesman">Salesman</option>
                                 <option value="Serviceman">Serviceman</option>
                                 <option value="Finance">Finance</option>
+                                <option value="Accountant">Accountant</option>
                                 <option value="Spare Incharge">Spare Incharge</option>
                                 <option value="Owner">Owner</option>
                             </select>
@@ -1038,6 +1040,7 @@
                                     <option value="Saundad">Saundad</option>
                                     <option value="Arjuni Moregaon">Arjuni Moregaon</option>
                                     <option value="Amgaon">Amgaon</option>
+                                    <option value="Tirora">Tirora</option>
                                 </select>
                             </div>
                             <div class="form-group">
@@ -1071,6 +1074,464 @@
             </div>
         </div>
 
+        <!-- ACCOUNTANT DASHBOARD (Full BUSY-Style Books, Vouchers & GST) -->
+        <div id="accountant-dashboard" class="screen">
+            <nav class="navbar">
+                <div class="nav-left">
+                    <button class="hamburger-btn" aria-label="Open menu">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+                    </button>
+                    <div class="nav-brand-group">
+                        <span class="nav-brand notranslate">MODEL <span class="nav-brand-dark">AUTOMOBILES</span></span>
+                        <span class="nav-role-badge">Accountant Books</span>
+                    </div>
+                </div>
+                <div class="nav-right">
+                    <button type="button" class="icon-pill-btn nav-theme-mirror" aria-label="Toggle theme">
+                        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    </button>
+                    <button class="btn-logout" onclick="logout()"><span>Log Out</span></button>
+                </div>
+            </nav>
+
+            <div class="content acct-wrap">
+                <div class="acct-header">
+                    <div>
+                        <h2 class="acct-title">Accounting &amp; Books</h2>
+                        <p class="acct-sub" id="acct-sync-status">Double-entry cash, bank, expenses, billing, ledgers &amp; GST — live in Supabase</p>
+                    </div>
+                    <div class="acct-global-filters">
+                        <select id="acct-branch-filter" class="analytics-select" aria-label="Filter Branch">
+                            <option value="all">All Branches</option>
+                            <option value="Gondia HQ">Gondia HQ</option>
+                            <option value="Deori">Deori</option>
+                            <option value="Saundad">Saundad</option>
+                            <option value="Arjuni Moregaon">Arjuni Moregaon</option>
+                            <option value="Amgaon">Amgaon</option>
+                            <option value="Tirora">Tirora</option>
+                        </select>
+                        <input type="date" id="acct-date-from" class="acct-date-input" aria-label="From Date">
+                        <input type="date" id="acct-date-to" class="acct-date-input" aria-label="To Date">
+                        <button type="button" id="acct-refresh-btn" class="analytics-refresh-btn">Refresh</button>
+                    </div>
+                </div>
+
+                <!-- Sub-Navigation Tabs -->
+                <div class="acct-nav-tabs" role="tablist">
+                    <button type="button" class="acct-tab active" data-acct-tab="overview">Overview</button>
+                    <button type="button" class="acct-tab" data-acct-tab="voucher">New Voucher</button>
+                    <button type="button" class="acct-tab" data-acct-tab="daybook">Day Book</button>
+                    <button type="button" class="acct-tab" data-acct-tab="cashbank">Cash &amp; Bank Book</button>
+                    <button type="button" class="acct-tab" data-acct-tab="ledgers">Ledgers / Parties</button>
+                    <button type="button" class="acct-tab" data-acct-tab="reports">Reports &amp; GST</button>
+                </div>
+
+                <div id="acct-error" class="analytics-banner analytics-banner-error" style="display: none;"></div>
+                <div id="acct-toast" class="acct-toast" style="display: none;"></div>
+
+                <!-- 1. OVERVIEW -->
+                <div id="acct-panel-overview" class="acct-panel">
+                    <div class="acct-kpi-grid">
+                        <div class="analytics-kpi-tile"><span class="kpi-label">Cash-in-Hand</span><span class="kpi-value" id="acct-kpi-cash">₹0</span><span class="kpi-sub" id="acct-kpi-cash-sub">Closing Dr</span></div>
+                        <div class="analytics-kpi-tile"><span class="kpi-label">Bank Balance</span><span class="kpi-value" id="acct-kpi-bank">₹0</span><span class="kpi-sub" id="acct-kpi-bank-sub">Closing Dr</span></div>
+                        <div class="analytics-kpi-tile"><span class="kpi-label">Money In (Receipts + Sales)</span><span class="kpi-value" id="acct-kpi-in">₹0</span><span class="kpi-sub" id="acct-kpi-in-sub">0 entries</span></div>
+                        <div class="analytics-kpi-tile"><span class="kpi-label">Money Out (Payments + Purch)</span><span class="kpi-value" id="acct-kpi-out">₹0</span><span class="kpi-sub" id="acct-kpi-out-sub">0 entries</span></div>
+                        <div class="analytics-kpi-tile"><span class="kpi-label">Net Profit / Loss</span><span class="kpi-value" id="acct-kpi-pnl">₹0</span><span class="kpi-sub" id="acct-kpi-pnl-sub">Income − Expenses</span></div>
+                        <div class="analytics-kpi-tile"><span class="kpi-label">Net GST Payable</span><span class="kpi-value" id="acct-kpi-gst">₹0</span><span class="kpi-sub" id="acct-kpi-gst-sub">Output − Input credit</span></div>
+                    </div>
+
+                    <div class="ui-form-card" style="margin-bottom: 18px;">
+                        <h3 class="card-section-title">Quick Voucher Entry</h3>
+                        <div class="acct-quick-grid">
+                            <button type="button" class="acct-quick-btn" onclick="openAcctVoucherType('Payment')"><span class="aq-tag out">OUT</span><strong>Payment</strong><small>Expense / Salary / Supplier</small></button>
+                            <button type="button" class="acct-quick-btn" onclick="openAcctVoucherType('Receipt')"><span class="aq-tag in">IN</span><strong>Receipt</strong><small>Customer / Finance Payout</small></button>
+                            <button type="button" class="acct-quick-btn" onclick="openAcctVoucherType('Sales')"><span class="aq-tag gst">GST</span><strong>Sales Bill</strong><small>Tractor / Spares / Service</small></button>
+                            <button type="button" class="acct-quick-btn" onclick="openAcctVoucherType('Purchase')"><span class="aq-tag gst">ITC</span><strong>Purchase Bill</strong><small>Supplier Invoice + GST</small></button>
+                            <button type="button" class="acct-quick-btn" onclick="openAcctVoucherType('Contra')"><span class="aq-tag ctr">XFR</span><strong>Contra</strong><small>Cash ↔ Bank Transfer</small></button>
+                            <button type="button" class="acct-quick-btn" onclick="openAcctVoucherType('Journal')"><span class="aq-tag jrn">DR=CR</span><strong>Journal</strong><small>Multi-line Adjustment</small></button>
+                        </div>
+                    </div>
+
+                    <div class="ui-form-card">
+                        <div class="acct-section-row">
+                            <h3 class="card-section-title" style="border:none;margin:0;padding:0;">Recent Vouchers</h3>
+                            <button type="button" class="btn secondary-btn" style="padding:7px 14px;font-size:0.8rem;" onclick="switchAcctTab('daybook')">Open Full Day Book</button>
+                        </div>
+                        <div class="table-container" style="margin-top:12px;">
+                            <table>
+                                <thead>
+                                    <tr><th>Date</th><th>Voucher No</th><th>Type</th><th>Party / Ledger</th><th>Branch</th><th>Amount</th><th>Actions</th></tr>
+                                </thead>
+                                <tbody id="acct-recent-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. NEW VOUCHER -->
+                <div id="acct-panel-voucher" class="acct-panel" style="display: none;">
+                    <div class="ui-form-card">
+                        <div class="acct-vtype-bar" id="acct-vtype-bar">
+                            <button type="button" class="acct-vtype-btn active" data-vtype="Payment">Payment (Out)</button>
+                            <button type="button" class="acct-vtype-btn" data-vtype="Receipt">Receipt (In)</button>
+                            <button type="button" class="acct-vtype-btn" data-vtype="Sales">Sales (GST)</button>
+                            <button type="button" class="acct-vtype-btn" data-vtype="Purchase">Purchase (GST)</button>
+                            <button type="button" class="acct-vtype-btn" data-vtype="Contra">Contra</button>
+                            <button type="button" class="acct-vtype-btn" data-vtype="Journal">Journal (Dr=Cr)</button>
+                        </div>
+
+                        <form id="acct-voucher-form" class="plain-form" style="margin-top: 18px;">
+                            <div class="form-grid-4">
+                                <div class="form-group">
+                                    <label for="acct-v-no">Voucher No</label>
+                                    <input type="text" id="acct-v-no" readonly>
+                                </div>
+                                <div class="form-group">
+                                    <label for="acct-v-date">Date</label>
+                                    <input type="date" id="acct-v-date" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="acct-v-branch">Branch</label>
+                                    <select id="acct-v-branch">
+                                        <option value="Gondia HQ">Gondia HQ</option>
+                                        <option value="Deori">Deori</option>
+                                        <option value="Saundad">Saundad</option>
+                                        <option value="Arjuni Moregaon">Arjuni Moregaon</option>
+                                        <option value="Amgaon">Amgaon</option>
+                                        <option value="Tirora">Tirora</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="acct-v-mode">Payment Mode</label>
+                                    <select id="acct-v-mode">
+                                        <option value="Cash">Cash</option>
+                                        <option value="Bank / NEFT / RTGS">Bank / NEFT / RTGS</option>
+                                        <option value="UPI">UPI</option>
+                                        <option value="Cheque">Cheque</option>
+                                        <option value="Credit">Credit (On Account)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Simple Single-Entry Form (Payment / Receipt / Contra) -->
+                            <div id="acct-simple-fields">
+                                <div class="form-grid-3">
+                                    <div class="form-group">
+                                        <label id="acct-from-label" for="acct-v-from">Paid From (Cash / Bank)</label>
+                                        <select id="acct-v-from"></select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label id="acct-to-label" for="acct-v-to">Paid To (Expense / Party)</label>
+                                        <select id="acct-v-to"></select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="acct-v-amount">Amount (₹)</label>
+                                        <input type="number" step="0.01" min="0.01" id="acct-v-amount" placeholder="e.g. 15000">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- GST Invoice Form (Sales / Purchase) -->
+                            <div id="acct-gst-fields" style="display: none;">
+                                <div class="form-grid-3">
+                                    <div class="form-group">
+                                        <label id="acct-party-label" for="acct-g-party">Party / Cash / Bank Ledger</label>
+                                        <select id="acct-g-party"></select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label id="acct-head-label" for="acct-g-head">Sales / Income Account</label>
+                                        <select id="acct-g-head"></select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="acct-g-gstin">Party GSTIN (Optional for B2B)</label>
+                                        <input type="text" id="acct-g-gstin" placeholder="e.g. 27ABCDE1234F1Z5" maxlength="15">
+                                    </div>
+                                </div>
+                                <div class="form-grid-4">
+                                    <div class="form-group">
+                                        <label for="acct-g-hsn">HSN / SAC Code</label>
+                                        <input type="text" id="acct-g-hsn" placeholder="e.g. 8701 / 8708">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="acct-g-taxable">Taxable Amount (₹)</label>
+                                        <input type="number" step="0.01" min="0.01" id="acct-g-taxable" placeholder="e.g. 100000">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="acct-g-rate">GST Rate</label>
+                                        <select id="acct-g-rate">
+                                            <option value="0">0% (Exempt)</option>
+                                            <option value="5">5%</option>
+                                            <option value="12" selected>12% (Tractors)</option>
+                                            <option value="18">18% (Spares/Service)</option>
+                                            <option value="28">28%</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="acct-g-type">Supply Type</label>
+                                        <select id="acct-g-type">
+                                            <option value="Intra">Intra-State (CGST+SGST)</option>
+                                            <option value="Inter">Inter-State (IGST)</option>
+                                            <option value="None">No GST</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="acct-gst-summary-bar" id="acct-gst-calc-preview">
+                                    <span>Taxable: <strong>₹0.00</strong></span>
+                                    <span>CGST: <strong>₹0.00</strong></span>
+                                    <span>SGST: <strong>₹0.00</strong></span>
+                                    <span>IGST: <strong>₹0.00</strong></span>
+                                    <span class="acct-grand">Grand Total: <strong id="acct-g-total-display">₹0.00</strong></span>
+                                </div>
+                            </div>
+
+                            <!-- Multi-line Journal Form -->
+                            <div id="acct-journal-fields" style="display: none;">
+                                <div class="table-container" style="margin-bottom:10px;">
+                                    <table class="acct-jrn-table">
+                                        <thead>
+                                            <tr><th>Ledger Account</th><th style="width:150px;">Debit (₹)</th><th style="width:150px;">Credit (₹)</th><th>Line Note</th><th style="width:60px;"></th></tr>
+                                        </thead>
+                                        <tbody id="acct-jrn-lines"></tbody>
+                                    </table>
+                                </div>
+                                <div class="acct-section-row">
+                                    <button type="button" id="acct-add-jrn-line" class="btn secondary-btn" style="padding:7px 14px;font-size:0.8rem;">+ Add Line</button>
+                                    <div id="acct-jrn-totals" class="acct-jrn-totals">Dr: ₹0.00 | Cr: ₹0.00 | Diff: ₹0.00</div>
+                                </div>
+                            </div>
+
+                            <div class="form-grid-2" style="margin-top: 14px;">
+                                <div class="form-group">
+                                    <label for="acct-v-ref">Bill / Cheque / UTR Ref No. (Optional)</label>
+                                    <input type="text" id="acct-v-ref" placeholder="e.g. INV-2026-042 / UTR...">
+                                </div>
+                                <div class="form-group">
+                                    <label for="acct-v-narration">Narration / Description</label>
+                                    <input type="text" id="acct-v-narration" placeholder="e.g. Showroom electricity bill for Dec">
+                                </div>
+                            </div>
+
+                            <div class="acct-form-actions">
+                                <button type="submit" id="acct-v-submit-btn" class="btn primary-btn">Save Voucher</button>
+                                <button type="button" class="btn secondary-btn" onclick="resetAcctVoucherForm()">Clear</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- 3. DAY BOOK -->
+                <div id="acct-panel-daybook" class="acct-panel" style="display: none;">
+                    <div class="filters-container">
+                        <div class="filter-group">
+                            <label for="acct-db-type">Voucher Type</label>
+                            <select id="acct-db-type">
+                                <option value="all">All Types</option>
+                                <option value="Payment">Payment</option>
+                                <option value="Receipt">Receipt</option>
+                                <option value="Sales">Sales</option>
+                                <option value="Purchase">Purchase</option>
+                                <option value="Contra">Contra</option>
+                                <option value="Journal">Journal</option>
+                            </select>
+                        </div>
+                        <div class="filter-group" style="flex:2;">
+                            <label for="acct-db-search">Search (Party / Voucher No / Ref / Narration)</label>
+                            <input type="text" id="acct-db-search" placeholder="Search Day Book...">
+                        </div>
+                        <button type="button" class="btn secondary-btn" onclick="exportAcctDayBookCSV()">Export CSV</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr><th>Date</th><th>Voucher No</th><th>Type</th><th>Party / Particulars</th><th>Mode / Ref</th><th>Branch</th><th>Total (₹)</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody id="acct-daybook-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 4. CASH & BANK BOOK -->
+                <div id="acct-panel-cashbank" class="acct-panel" style="display: none;">
+                    <div class="filters-container">
+                        <div class="filter-group" style="flex:2;">
+                            <label for="acct-cb-ledger">Select Cash / Bank Account</label>
+                            <select id="acct-cb-ledger"></select>
+                        </div>
+                        <button type="button" class="btn secondary-btn" onclick="exportCurrentStatementCSV('cb')">Export CSV</button>
+                    </div>
+                    <div class="acct-cb-summary" id="acct-cb-summary"></div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr><th>Date</th><th>Voucher No</th><th>Type</th><th>Particulars / Narration</th><th>Debit (In ₹)</th><th>Credit (Out ₹)</th><th>Balance</th></tr>
+                            </thead>
+                            <tbody id="acct-cb-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 5. LEDGERS / PARTIES -->
+                <div id="acct-panel-ledgers" class="acct-panel" style="display: none;">
+                    <div class="acct-section-row" style="margin-bottom:14px;">
+                        <div class="filters-container" style="margin:0;flex:1;">
+                            <div class="filter-group">
+                                <label for="acct-ledger-group-filter">Group</label>
+                                <select id="acct-ledger-group-filter">
+                                    <option value="all">All Groups</option>
+                                    <option value="Cash-in-Hand">Cash-in-Hand</option>
+                                    <option value="Bank Accounts">Bank Accounts</option>
+                                    <option value="Sundry Debtors">Sundry Debtors (Customers)</option>
+                                    <option value="Sundry Creditors">Sundry Creditors (Suppliers)</option>
+                                    <option value="Direct Incomes">Direct Incomes</option>
+                                    <option value="Indirect Incomes">Indirect Incomes</option>
+                                    <option value="Direct Expenses">Direct Expenses</option>
+                                    <option value="Indirect Expenses">Indirect Expenses</option>
+                                    <option value="Loans & Liabilities">Loans &amp; Liabilities</option>
+                                    <option value="Capital Account">Capital Account</option>
+                                    <option value="Duties & Taxes">Duties &amp; Taxes</option>
+                                    <option value="Fixed Assets">Fixed Assets</option>
+                                </select>
+                            </div>
+                            <div class="filter-group" style="flex:2;">
+                                <label for="acct-ledger-search">Search Ledger / Party</label>
+                                <input type="text" id="acct-ledger-search" placeholder="Search name, phone, GSTIN...">
+                            </div>
+                            <button type="button" class="btn primary-btn" onclick="openAcctLedgerModal()">+ New Ledger</button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr><th>Ledger Name</th><th>Group</th><th>Opening</th><th>GSTIN / Phone</th><th>Closing Balance</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody id="acct-ledgers-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 6. REPORTS & GST -->
+                <div id="acct-panel-reports" class="acct-panel" style="display: none;">
+                    <div class="acct-section-row" style="margin-bottom:14px;">
+                        <div class="acct-report-tabs">
+                            <button type="button" class="acct-rtab active" data-rtab="trial">Trial Balance</button>
+                            <button type="button" class="acct-rtab" data-rtab="pnl">Profit &amp; Loss</button>
+                            <button type="button" class="acct-rtab" data-rtab="bs">Balance Sheet</button>
+                            <button type="button" class="acct-rtab" data-rtab="gst">GST Summary</button>
+                        </div>
+                        <button type="button" class="btn secondary-btn" onclick="exportAcctReportCSV()">Export CSV</button>
+                    </div>
+                    <div id="acct-report-output"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Add / Edit Ledger Modal -->
+    <div id="acct-ledger-modal" class="sidebar-overlay modal-backdrop" style="display: none;">
+        <div class="modal-card">
+            <h3 id="acct-ledger-modal-title">New Ledger / Party</h3>
+            <form id="acct-ledger-form" class="plain-form">
+                <input type="hidden" id="acct-l-id">
+                <div class="form-group">
+                    <label for="acct-l-name">Ledger / Party Name</label>
+                    <input type="text" id="acct-l-name" placeholder="e.g. Ramesh Patil / HDFC Bank" required>
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="acct-l-group">Account Group</label>
+                        <select id="acct-l-group" required>
+                            <option value="Sundry Debtors">Sundry Debtors (Customer)</option>
+                            <option value="Sundry Creditors">Sundry Creditors (Supplier)</option>
+                            <option value="Indirect Expenses">Indirect Expenses</option>
+                            <option value="Direct Expenses">Direct Expenses</option>
+                            <option value="Direct Incomes">Direct Incomes</option>
+                            <option value="Indirect Incomes">Indirect Incomes</option>
+                            <option value="Bank Accounts">Bank Accounts</option>
+                            <option value="Cash-in-Hand">Cash-in-Hand</option>
+                            <option value="Loans & Liabilities">Loans &amp; Liabilities</option>
+                            <option value="Capital Account">Capital Account</option>
+                            <option value="Fixed Assets">Fixed Assets</option>
+                            <option value="Duties & Taxes">Duties &amp; Taxes</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="acct-l-branch">Branch</label>
+                        <select id="acct-l-branch">
+                            <option value="Gondia HQ">Gondia HQ</option>
+                            <option value="Deori">Deori</option>
+                            <option value="Saundad">Saundad</option>
+                            <option value="Arjuni Moregaon">Arjuni Moregaon</option>
+                            <option value="Amgaon">Amgaon</option>
+                            <option value="Tirora">Tirora</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="acct-l-opening">Opening Balance (₹)</label>
+                        <input type="number" step="0.01" min="0" id="acct-l-opening" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="acct-l-optype">Opening Type</label>
+                        <select id="acct-l-optype">
+                            <option value="Dr">Debit (Dr)</option>
+                            <option value="Cr">Credit (Cr)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="acct-l-gstin">GSTIN (Optional)</label>
+                        <input type="text" id="acct-l-gstin" maxlength="15" placeholder="15-char GSTIN">
+                    </div>
+                    <div class="form-group">
+                        <label for="acct-l-phone">Phone (Optional)</label>
+                        <input type="tel" id="acct-l-phone" placeholder="Mobile number">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="acct-l-address">Address / Village (Optional)</label>
+                    <input type="text" id="acct-l-address" placeholder="Address or town">
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn primary-btn" style="flex:1;">Save Ledger</button>
+                    <button type="button" class="btn secondary-btn" style="flex:1;" onclick="closeAcctLedgerModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Ledger Statement Modal -->
+    <div id="acct-stmt-modal" class="sidebar-overlay modal-backdrop" style="display: none;">
+        <div class="modal-card" style="max-width: 820px;">
+            <div class="acct-section-row" style="margin-bottom:12px;">
+                <h3 id="acct-stmt-title" style="margin:0;">Ledger Statement</h3>
+                <div style="display:flex;gap:8px;">
+                    <button type="button" class="btn secondary-btn" style="padding:6px 12px;font-size:0.78rem;" onclick="exportCurrentStatementCSV('modal')">Export CSV</button>
+                    <button type="button" class="btn secondary-btn" style="padding:6px 12px;font-size:0.78rem;" onclick="closeAcctStmtModal()">Close</button>
+                </div>
+            </div>
+            <div id="acct-stmt-summary" class="acct-cb-summary"></div>
+            <div class="table-container" style="max-height:55vh;overflow-y:auto;">
+                <table>
+                    <thead><tr><th>Date</th><th>Voucher No</th><th>Type</th><th>Particulars</th><th>Debit (₹)</th><th>Credit (₹)</th><th>Balance</th></tr></thead>
+                    <tbody id="acct-stmt-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Printable Voucher / GST Invoice Modal -->
+    <div id="acct-print-modal" class="sidebar-overlay modal-backdrop" style="display: none;">
+        <div class="modal-card acct-print-card" style="max-width: 720px;">
+            <div id="acct-print-body"></div>
+            <div class="modal-actions acct-no-print">
+                <button type="button" class="btn primary-btn" style="flex:1;" onclick="window.print()">Print / Save PDF</button>
+                <button type="button" class="btn secondary-btn" style="flex:1;" onclick="document.getElementById('acct-print-modal').style.display='none';document.getElementById('acct-print-modal').classList.remove('active');">Close</button>
+            </div>
+        </div>
     </div>
 
     <!-- Edit Modal (For Owner Raw JSON) -->
@@ -1163,6 +1624,7 @@
                         <option value="Salesman">Salesman</option>
                         <option value="Serviceman">Serviceman</option>
                         <option value="Finance">Finance</option>
+                        <option value="Accountant">Accountant</option>
                         <option value="Spare Incharge">Spare Incharge</option>
                         <option value="Owner">Owner</option>
                     </select>
@@ -1215,6 +1677,6 @@
         </div>
     </div>
 
-    <script src="app.js?v=22"></script>
+    <script src="app.js?v=24"></script>
 </body>
 </html>
