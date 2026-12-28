@@ -22,6 +22,7 @@ function initGlobalSettings() {
                 localStorage.setItem('modelAutoTheme', 'light');
                 themeBtn.innerHTML = '🌙 Dark Mode';
             }
+            if (typeof refreshAnalyticsTheme === 'function') refreshAnalyticsTheme();
         });
     }
 
@@ -123,6 +124,14 @@ function switchOwnerTab(tabId) {
         document.body.classList.add('showroom-active');
     } else {
         document.body.classList.remove('showroom-active');
+    }
+    
+    if (tabId === 'owner-master-accounts-tab' && typeof loadMasterAnalytics === 'function') {
+        if (analyticsState.source === 'sample') {
+            renderMasterAnalytics();
+        } else {
+            loadMasterAnalytics();
+        }
     }
     
     toggleSidebar(false);
@@ -898,6 +907,867 @@ async function renderSpareInchargeDashboard() {
     document.getElementById('spare-history-body').innerHTML = html;
 }
 
+// --- Master Accounts Analytics Dashboard ---
+var analyticsRawData = null;
+var analyticsCharts = {};
+var analyticsState = {
+    source: 'live',
+    range: 'all',
+    pieMode: 'activity',
+    trendMode: 'spares',
+    tableMode: 'branches'
+};
+var analyticsControlsBound = false;
+
+function buildSampleAnalyticsData() {
+    var now = new Date();
+    function isoDaysAgo(yearOffsetMonths, day) {
+        var d = new Date(now.getFullYear(), now.getMonth() - yearOffsetMonths, day || 14);
+        return d.toISOString();
+    }
+    function ymdMonthsAgo(mAgo, day) {
+        var d = new Date(now.getFullYear(), now.getMonth() - mAgo, day || 14);
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    var sampleUsers = [
+        { id: 'u1', name: 'Vihan', role: 'Owner', created_at: isoDaysAgo(11, 1) },
+        { id: 'u2', name: 'Mahesh Raut', role: 'Manager', created_at: isoDaysAgo(11, 2) },
+        { id: 'u3', name: 'Ritu Deshmukh', role: 'Spare Incharge', created_at: isoDaysAgo(11, 3) },
+        { id: 'u4', name: 'Amit Patle', role: 'Salesman', created_at: isoDaysAgo(11, 4) },
+        { id: 'u5', name: 'Rajesh Rahangdale', role: 'Salesman', created_at: isoDaysAgo(10, 5) },
+        { id: 'u6', name: 'Pooja Meshram', role: 'Telecaller', created_at: isoDaysAgo(10, 6) },
+        { id: 'u7', name: 'Sneha Katre', role: 'Telecaller', created_at: isoDaysAgo(9, 7) },
+        { id: 'u8', name: 'Sandeep Bisen', role: 'Finance', created_at: isoDaysAgo(9, 8) },
+        { id: 'u9', name: 'Nilesh Tembhare', role: 'Serviceman', created_at: isoDaysAgo(8, 9) }
+    ];
+
+    var spareOrdersMonthly = [495000, 560000, 680000, 530000, 510000, 390000, 485000, 440000, 510000, 590000, 460000, 420000];
+    var spareCsMonthly = [268000, 282000, 348000, 262000, 238000, 192000, 228000, 205000, 245000, 295000, 210000, 185000];
+    var leadsMonthly = [10, 12, 16, 11, 9, 7, 9, 8, 10, 13, 8, 7];
+    var visitsMonthly = [8, 9, 13, 8, 7, 5, 7, 6, 7, 10, 6, 5];
+    var convPctTarget = [75, 67, 77, 75, 71, 60, 57, 67, 57, 70, 67, 60];
+    var villages = ['Goregaon', 'Tirora', 'Deori', 'Amgaon', 'Sadak Arjuni', 'Salekasa', 'Saundad', 'Morgaon'];
+    var financers = ['Mahindra', 'Sundaram', 'Chola', 'Indus', 'Shriram', 'Kotak'];
+    var branches = ['Deori', 'Amgaon', 'Arjuni Moregaon', 'Saundad'];
+
+    var tasks = [], leads = [], visits = [], finances = [], spareOrders = [], spareCountersales = [], spareTransfers = [];
+
+    for (var m = 0; m < 12; m++) {
+        // Spare orders & multiple countersales per month for realistic averages
+        spareOrders.push({ amount_ordered: spareOrdersMonthly[m], created_by_name: 'Ritu Deshmukh', created_at: isoDaysAgo(m, 6) });
+        var csParts = m % 2 === 0 ? 12 : 14;
+        var baseUnit = Math.round(spareCsMonthly[m] / csParts);
+        for (var c = 0; c < csParts; c++) {
+            var jitter = (c % 3 - 1) * 1800;
+            spareCountersales.push({ amount: Math.max(5000, baseUnit + jitter), sale_date: ymdMonthsAgo(m, Math.min(26, 2 + c * 2)), created_by_name: 'Ritu Deshmukh', created_at: isoDaysAgo(m, Math.min(26, 2 + c * 2)) });
+        }
+
+        // Branch transfers
+        branches.forEach(function(b, bi) {
+            var sent = 45000 + bi * 14000 + (m % 3) * 8000;
+            var diff = bi === 1 ? 3000 : -(4000 + bi * 2500);
+            spareTransfers.push({ branch_name: b, amount_sent: sent, month_bill_amount: sent + diff, difference: diff, created_by_name: 'Ritu Deshmukh', created_at: isoDaysAgo(m, 20) });
+        });
+
+        // Tasks
+        tasks.push({ type: 'Sales', assignee_name: 'Amit Patle', details: 'Follow up in ' + villages[m % villages.length], created_at: isoDaysAgo(m, 5) });
+        tasks.push({ type: 'Sales', assignee_name: 'Rajesh Rahangdale', details: 'Demo visit in ' + villages[(m + 2) % villages.length], created_at: isoDaysAgo(m, 11) });
+        tasks.push({ type: 'Service', assignee_name: 'Nilesh Tembhare', details: 'Routine service in ' + villages[(m + 4) % villages.length], created_at: isoDaysAgo(m, 16) });
+
+        // Leads
+        for (var l = 0; l < leadsMonthly[m]; l++) {
+            leads.push({
+                telecaller_name: l % 2 === 0 ? 'Pooja Meshram' : 'Sneha Katre',
+                type: l % 4 === 0 ? 'Service' : 'Sales',
+                village: villages[(m + l) % villages.length],
+                created_at: isoDaysAgo(m, Math.min(27, 2 + l))
+            });
+        }
+
+        // Visits
+        var yesNeeded = Math.round(visitsMonthly[m] * convPctTarget[m] / 100);
+        for (var v = 0; v < visitsMonthly[m]; v++) {
+            visits.push({
+                salesman_name: v % 2 === 0 ? 'Amit Patle' : 'Rajesh Rahangdale',
+                village: villages[(m + v + 1) % villages.length],
+                convinced: v < yesNeeded ? 'Yes' : 'No',
+                created_at: isoDaysAgo(m, Math.min(27, 3 + v * 2))
+            });
+        }
+
+        // Finance deals
+        var dealCount = m === 2 ? 9 : (m % 3 === 0 ? 7 : 5);
+        for (var f = 0; f < dealCount; f++) {
+            var isFresh = f % 4 !== 0;
+            var isReg = !(m === 0 && f === 0) && (f % 7 !== 0);
+            finances.push({
+                financer_name: financers[(m + f) % financers.length],
+                finance_amount: String((isFresh ? 440000 : 285000) + ((f * 35000) % 120000)),
+                registration_yn: isReg ? 'Y' : 'N',
+                fresh_exchange: isFresh ? 'Fresh' : 'Exchange',
+                date_of_registration: ymdMonthsAgo(m, Math.min(26, 4 + f * 2)),
+                created_at: isoDaysAgo(m, Math.min(26, 4 + f * 2))
+            });
+        }
+    }
+
+    return { users: sampleUsers, tasks: tasks, leads: leads, visits: visits, finances: finances, spareOrders: spareOrders, spareCountersales: spareCountersales, spareTransfers: spareTransfers };
+}
+
+function setAnalyticsSource(source) {
+    analyticsState.source = source;
+    var liveBtn = document.getElementById('analytics-mode-live');
+    var sampleBtn = document.getElementById('analytics-mode-sample');
+    var sampleBanner = document.getElementById('analytics-sample-banner');
+    var updatedEl = document.getElementById('analytics-last-updated');
+    if (liveBtn) liveBtn.classList.toggle('active', source === 'live');
+    if (sampleBtn) sampleBtn.classList.toggle('active', source === 'sample');
+    if (sampleBanner) sampleBanner.style.display = source === 'sample' ? 'block' : 'none';
+
+    if (source === 'sample') {
+        if (updatedEl) updatedEl.textContent = 'Previewing simulated 12-month dataset for Model Automobiles (Gondia)';
+        renderMasterAnalytics();
+    } else {
+        loadMasterAnalytics();
+    }
+}
+
+function escapeAnalyticsHtml(val) {
+    return String(val == null ? '' : val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function parseMoney(val) {
+    var num = parseFloat(String(val == null ? '' : val).replace(/[^0-9.-]/g, ''));
+    return isNaN(num) ? 0 : num;
+}
+
+function formatINR(num) {
+    return '\u20B9' + Math.round(num || 0).toLocaleString('en-IN');
+}
+
+function formatCompactINR(num) {
+    var n = Number(num) || 0;
+    var sign = n < 0 ? '-' : '';
+    var abs = Math.abs(n);
+    if (abs >= 10000000) return sign + '\u20B9' + (abs / 10000000).toFixed(2) + 'Cr';
+    if (abs >= 100000) return sign + '\u20B9' + (abs / 100000).toFixed(2) + 'L';
+    if (abs >= 1000) return sign + '\u20B9' + (abs / 1000).toFixed(1) + 'k';
+    return sign + '\u20B9' + Math.round(abs);
+}
+
+function parseRecordDate(str) {
+    if (!str) return null;
+    if (str instanceof Date) return isNaN(str.getTime()) ? null : str;
+    var s = String(str).trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
+        var d1 = new Date(s);
+        return isNaN(d1.getTime()) ? null : d1;
+    }
+    var slashParts = s.split(/[\/\s]/);
+    if (slashParts.length >= 3 && slashParts[0].length <= 2) {
+        var d2 = new Date(Number(slashParts[2]), Number(slashParts[1]) - 1, Number(slashParts[0]));
+        if (!isNaN(d2.getTime())) return d2;
+    }
+    var fallback = new Date(s);
+    return isNaN(fallback.getTime()) ? null : fallback;
+}
+
+function getMonthKey(dateObj) {
+    return dateObj.getFullYear() + '-' + String(dateObj.getMonth() + 1).padStart(2, '0');
+}
+
+function getTrailingMonths(count) {
+    var months = [];
+    var now = new Date();
+    var shortNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    for (var i = count - 1; i >= 0; i--) {
+        var d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        months.push({
+            key: getMonthKey(d),
+            label: shortNames[d.getMonth()],
+            fullLabel: shortNames[d.getMonth()] + ' ' + String(d.getFullYear()).slice(-2)
+        });
+    }
+    return months;
+}
+
+function filterByRange(rows, dateGetter, range) {
+    if (range === 'all') return rows.slice();
+    var now = new Date();
+    var cutoff = null;
+    if (range === 'year') {
+        cutoff = new Date(now.getFullYear(), 0, 1);
+    } else {
+        var days = Number(range) || 30;
+        cutoff = new Date(now.getTime() - days * 86400000);
+    }
+    return rows.filter(function(r) {
+        var d = parseRecordDate(dateGetter(r));
+        return d && d >= cutoff;
+    });
+}
+
+function destroyAnalyticsChart(key) {
+    if (analyticsCharts[key]) {
+        analyticsCharts[key].destroy();
+        delete analyticsCharts[key];
+    }
+}
+
+function bindAnalyticsControls() {
+    if (analyticsControlsBound) return;
+    analyticsControlsBound = true;
+
+    var rangeEl = document.getElementById('analytics-range-filter');
+    if (rangeEl) {
+        rangeEl.addEventListener('change', function() {
+            analyticsState.range = rangeEl.value;
+            renderMasterAnalytics();
+        });
+    }
+
+    var refreshBtn = document.getElementById('analytics-refresh-btn');
+    if (refreshBtn) {
+        refreshBtn.addEventListener('click', function() {
+            if (analyticsState.source === 'sample') {
+                renderMasterAnalytics();
+            } else {
+                loadMasterAnalytics();
+            }
+        });
+    }
+
+    var liveBtn = document.getElementById('analytics-mode-live');
+    if (liveBtn) {
+        liveBtn.addEventListener('click', function() { setAnalyticsSource('live'); });
+    }
+    var sampleBtn = document.getElementById('analytics-mode-sample');
+    if (sampleBtn) {
+        sampleBtn.addEventListener('click', function() { setAnalyticsSource('sample'); });
+    }
+
+    document.querySelectorAll('#pie-mode-tabs .analytics-tab-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('#pie-mode-tabs .analytics-tab-btn').forEach(function(b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            analyticsState.pieMode = btn.getAttribute('data-pie');
+            renderBusinessPie();
+        });
+    });
+
+    document.querySelectorAll('#trend-mode-tabs .analytics-tab-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('#trend-mode-tabs .analytics-tab-btn').forEach(function(b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            analyticsState.trendMode = btn.getAttribute('data-trend');
+            renderMonthlyTrend();
+        });
+    });
+
+    document.querySelectorAll('#table-mode-tabs .analytics-tab-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('#table-mode-tabs .analytics-tab-btn').forEach(function(b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            analyticsState.tableMode = btn.getAttribute('data-tbl');
+            renderRightRankTable();
+        });
+    });
+}
+
+async function loadMasterAnalytics() {
+    bindAnalyticsControls();
+    var loadingEl = document.getElementById('analytics-loading');
+    var errorEl = document.getElementById('analytics-error');
+    if (loadingEl) loadingEl.style.display = 'block';
+    if (errorEl) { errorEl.style.display = 'none'; errorEl.textContent = ''; }
+
+    try {
+        var results = await Promise.all([
+            db.from('users').select('id,name,role,created_at'),
+            db.from('tasks').select('*'),
+            db.from('leads').select('*'),
+            db.from('visits').select('*'),
+            db.from('finances').select('*'),
+            db.from('spare_orders').select('*'),
+            db.from('spare_countersales').select('*'),
+            db.from('spare_branch_transfers').select('*')
+        ]);
+
+        var firstErr = results.find(function(r) { return r && r.error; });
+        if (firstErr) throw firstErr.error;
+
+        analyticsRawData = {
+            users: results[0].data || [],
+            tasks: results[1].data || [],
+            leads: results[2].data || [],
+            visits: results[3].data || [],
+            finances: results[4].data || [],
+            spareOrders: results[5].data || [],
+            spareCountersales: results[6].data || [],
+            spareTransfers: results[7].data || []
+        };
+
+        var updatedEl = document.getElementById('analytics-last-updated');
+        if (updatedEl) {
+            updatedEl.textContent = 'Live metrics synced from Supabase • Last updated ' + new Date().toLocaleTimeString();
+        }
+
+        renderMasterAnalytics();
+    } catch (err) {
+        if (errorEl) {
+            errorEl.textContent = 'Could not load analytics data: ' + (err && err.message ? err.message : 'Database unreachable');
+            errorEl.style.display = 'block';
+        }
+    } finally {
+        if (loadingEl) loadingEl.style.display = 'none';
+    }
+}
+
+function getAnalyticsActiveData() {
+    if (analyticsState.source === 'sample') return buildSampleAnalyticsData();
+    return analyticsRawData;
+}
+
+function getAnalyticsFiltered() {
+    var src = getAnalyticsActiveData();
+    var r = analyticsState.range;
+    return {
+        users: src.users,
+        tasks: filterByRange(src.tasks, function(x) { return x.created_at || x.timestamp; }, r),
+        leads: filterByRange(src.leads, function(x) { return x.created_at || x.timestamp; }, r),
+        visits: filterByRange(src.visits, function(x) { return x.created_at || x.timestamp; }, r),
+        finances: filterByRange(src.finances, function(x) { return x.date_of_registration || x.created_at; }, r),
+        spareOrders: filterByRange(src.spareOrders, function(x) { return x.created_at || x.timestamp; }, r),
+        spareCountersales: filterByRange(src.spareCountersales, function(x) { return x.sale_date || x.created_at; }, r),
+        spareTransfers: filterByRange(src.spareTransfers, function(x) { return x.created_at; }, r)
+    };
+}
+
+function getChartTheme() {
+    var dark = document.body.classList.contains('dark-mode');
+    return {
+        text: dark ? '#cbd5e1' : '#475569',
+        grid: dark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.08)',
+        blue: '#005a9e',
+        teal: '#1f9d6b',
+        amber: '#f39c12',
+        red: '#e53935',
+        purple: '#7c3aed',
+        slate: '#64748b',
+        cyan: '#0891b2'
+    };
+}
+
+function refreshAnalyticsTheme() {
+    var tab = document.getElementById('owner-master-accounts-tab');
+    if (getAnalyticsActiveData() && tab && tab.style.display !== 'none') {
+        renderMasterAnalytics();
+    }
+}
+
+function renderMasterAnalytics() {
+    if (!getAnalyticsActiveData()) return;
+    var data = getAnalyticsFiltered();
+    var theme = getChartTheme();
+
+    // KPI Strip
+    var totalFinAmt = data.finances.reduce(function(sum, f) { return sum + parseMoney(f.finance_amount); }, 0);
+    var freshCount = data.finances.filter(function(f) { return String(f.fresh_exchange || '').toLowerCase() === 'fresh'; }).length;
+    var exchangeCount = data.finances.length - freshCount;
+    var totalSpareSales = data.spareCountersales.reduce(function(sum, c) { return sum + parseMoney(c.amount); }, 0);
+    var totalSpareOrders = data.spareOrders.reduce(function(sum, o) { return sum + parseMoney(o.amount_ordered); }, 0);
+    var totalBranchBills = data.spareTransfers.reduce(function(sum, t) { return sum + parseMoney(t.month_bill_amount); }, 0);
+
+    document.getElementById('kpi-finance-total').textContent = formatCompactINR(totalFinAmt);
+    document.getElementById('kpi-finance-sub').textContent = data.finances.length + ' deal(s) • ' + freshCount + ' Fresh';
+    document.getElementById('kpi-spare-sales').textContent = formatCompactINR(totalSpareSales);
+    document.getElementById('kpi-spare-sales-sub').textContent = data.spareCountersales.length + ' countersale(s)';
+    document.getElementById('kpi-spare-orders').textContent = formatCompactINR(totalSpareOrders);
+    document.getElementById('kpi-spare-orders-sub').textContent = data.spareOrders.length + ' order(s)';
+    document.getElementById('kpi-team-total').textContent = data.users.length + ' Staff';
+    document.getElementById('kpi-ops-sub').textContent = data.leads.length + ' leads • ' + data.visits.length + ' visits • ' + data.tasks.length + ' tasks';
+
+    // Card 1: Gauge (Spare Billing Ratio = (Countersales + Branch Bills) / Orders)
+    var recovered = totalSpareSales + totalBranchBills;
+    var ratio = totalSpareOrders > 0 ? Math.min(100, Math.round((recovered / totalSpareOrders) * 100)) : 0;
+    var angle = -90 + (ratio / 100) * 180;
+    var needle = document.getElementById('analytics-gauge-needle');
+    if (needle) needle.style.transform = 'rotate(' + angle + 'deg)';
+    document.getElementById('analytics-gauge-value').textContent = ratio + '%';
+    document.getElementById('analytics-gauge-note').textContent = formatCompactINR(recovered) + ' of ' + formatCompactINR(totalSpareOrders) + ' recovered';
+
+    if (typeof Chart === 'undefined') return;
+
+    var months6 = getTrailingMonths(6);
+    var prevKey = months6[months6.length - 2].key;
+    var currKey = months6[months6.length - 1].key;
+
+    // Card 2: Visit Conversion Rate (Mini Bar)
+    var convCounts = months6.map(function(m) {
+        var rows = data.visits.filter(function(v) {
+            var d = parseRecordDate(v.created_at || v.timestamp);
+            return d && getMonthKey(d) === m.key;
+        });
+        if (!rows.length) return 0;
+        var yes = rows.filter(function(v) { return String(v.convinced || '').toLowerCase() === 'yes'; }).length;
+        return Math.round((yes / rows.length) * 100);
+    });
+    var totalYes = data.visits.filter(function(v) { return String(v.convinced || '').toLowerCase() === 'yes'; }).length;
+    var overallConv = data.visits.length ? Math.round((totalYes / data.visits.length) * 100) : 0;
+    document.getElementById('analytics-conv-pill').textContent = overallConv + '% (' + data.visits.length + ')';
+    document.getElementById('analytics-conv-prev').textContent = convCounts[convCounts.length - 2] + '%';
+    document.getElementById('analytics-conv-curr').textContent = convCounts[convCounts.length - 1] + '%';
+
+    destroyAnalyticsChart('convBar');
+    analyticsCharts.convBar = new Chart(document.getElementById('chart-conversion-bar'), {
+        type: 'bar',
+        data: {
+            labels: months6.map(function(m) { return m.label; }),
+            datasets: [{ data: convCounts, backgroundColor: theme.blue, borderRadius: 2, barPercentage: 0.7 }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: function(c) { return c.parsed.y + '% convinced'; } } } },
+            scales: {
+                y: { min: 0, max: 100, ticks: { stepSize: 50, color: theme.text, font: { size: 9 }, callback: function(v) { return v + '%'; } }, grid: { color: theme.grid } },
+                x: { ticks: { color: theme.text, font: { size: 9 } }, grid: { display: false } }
+            }
+        }
+    });
+
+    // Card 3: Finance Registration Rate (Mini Line)
+    var regRates = months6.map(function(m) {
+        var rows = data.finances.filter(function(f) {
+            var d = parseRecordDate(f.date_of_registration || f.created_at);
+            return d && getMonthKey(d) === m.key;
+        });
+        if (!rows.length) return 0;
+        var yes = rows.filter(function(f) { return String(f.registration_yn || '').toUpperCase() === 'Y'; }).length;
+        return Math.round((yes / rows.length) * 100);
+    });
+    var totalRegYes = data.finances.filter(function(f) { return String(f.registration_yn || '').toUpperCase() === 'Y'; }).length;
+    var overallReg = data.finances.length ? Math.round((totalRegYes / data.finances.length) * 100) : 0;
+    document.getElementById('analytics-reg-pill').textContent = overallReg + '% Reg';
+    document.getElementById('analytics-fin-fresh').textContent = String(freshCount);
+    document.getElementById('analytics-fin-exchange').textContent = String(exchangeCount);
+
+    destroyAnalyticsChart('regLine');
+    analyticsCharts.regLine = new Chart(document.getElementById('chart-finance-reg-line'), {
+        type: 'line',
+        data: {
+            labels: months6.map(function(m) { return m.label; }),
+            datasets: [{ data: regRates, borderColor: theme.blue, backgroundColor: theme.blue, borderWidth: 2, pointRadius: 3, tension: 0.25 }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: function(c) { return c.parsed.y + '% registered'; } } } },
+            scales: {
+                y: { min: 0, max: 100, ticks: { stepSize: 50, color: theme.text, font: { size: 9 }, callback: function(v) { return v + '%'; } }, grid: { color: theme.grid } },
+                x: { ticks: { color: theme.text, font: { size: 9 } }, grid: { display: false } }
+            }
+        }
+    });
+
+    // Card 4: Avg Countersale Value (Mini Area)
+    var avgCsByMonth = months6.map(function(m) {
+        var rows = data.spareCountersales.filter(function(c) {
+            var d = parseRecordDate(c.sale_date || c.created_at);
+            return d && getMonthKey(d) === m.key;
+        });
+        if (!rows.length) return 0;
+        var sum = rows.reduce(function(s, r) { return s + parseMoney(r.amount); }, 0);
+        return Math.round(sum / rows.length);
+    });
+    var overallAvgCs = data.spareCountersales.length ? totalSpareSales / data.spareCountersales.length : 0;
+    document.getElementById('analytics-avg-pill').textContent = formatCompactINR(overallAvgCs);
+    document.getElementById('analytics-cs-prev').textContent = formatCompactINR(avgCsByMonth[avgCsByMonth.length - 2]);
+    document.getElementById('analytics-cs-curr').textContent = formatCompactINR(avgCsByMonth[avgCsByMonth.length - 1]);
+
+    destroyAnalyticsChart('csArea');
+    analyticsCharts.csArea = new Chart(document.getElementById('chart-countersale-area'), {
+        type: 'line',
+        data: {
+            labels: months6.map(function(m) { return m.label; }),
+            datasets: [{ data: avgCsByMonth, borderColor: theme.blue, backgroundColor: 'rgba(0, 90, 158, 0.25)', fill: true, borderWidth: 2, pointRadius: 2, tension: 0.3 }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: function(c) { return formatINR(c.parsed.y); } } } },
+            scales: {
+                y: { beginAtZero: true, ticks: { maxTicksLimit: 3, color: theme.text, font: { size: 9 }, callback: function(v) { return formatCompactINR(v); } }, grid: { color: theme.grid } },
+                x: { ticks: { color: theme.text, font: { size: 9 } }, grid: { display: false } }
+            }
+        }
+    });
+
+    // Row 2 & Row 3
+    renderBusinessPie();
+    renderMonthlyTrend();
+    renderEmployeeRankTable();
+    renderRightRankTable();
+}
+
+function renderBusinessPie() {
+    if (!getAnalyticsActiveData() || typeof Chart === 'undefined') return;
+    var data = getAnalyticsFiltered();
+    var theme = getChartTheme();
+    var palette = [theme.blue, theme.teal, '#88c057', theme.amber, theme.red, theme.purple, theme.cyan];
+
+    var labels = [];
+    var values = [];
+    var isMoney = false;
+
+    if (analyticsState.pieMode === 'activity') {
+        labels = ['Tasks', 'Leads', 'Visits', 'Finance', 'Spare Orders', 'Countersales', 'Transfers'];
+        values = [data.tasks.length, data.leads.length, data.visits.length, data.finances.length, data.spareOrders.length, data.spareCountersales.length, data.spareTransfers.length];
+    } else if (analyticsState.pieMode === 'financers') {
+        isMoney = true;
+        var fMap = {};
+        data.finances.forEach(function(f) {
+            var k = f.financer_name || 'Unknown';
+            fMap[k] = (fMap[k] || 0) + parseMoney(f.finance_amount);
+        });
+        labels = Object.keys(fMap);
+        values = labels.map(function(k) { return fMap[k]; });
+    } else {
+        var rMap = {};
+        data.users.forEach(function(u) {
+            var k = u.role || 'Unassigned';
+            rMap[k] = (rMap[k] || 0) + 1;
+        });
+        labels = Object.keys(rMap);
+        values = labels.map(function(k) { return rMap[k]; });
+    }
+
+    var filteredLabels = [];
+    var filteredValues = [];
+    for (var i = 0; i < labels.length; i++) {
+        if (values[i] > 0) {
+            filteredLabels.push(labels[i]);
+            filteredValues.push(values[i]);
+        }
+    }
+
+    var total = filteredValues.reduce(function(a, b) { return a + b; }, 0);
+    destroyAnalyticsChart('businessPie');
+    var legendEl = document.getElementById('analytics-pie-legend');
+
+    if (total === 0) {
+        analyticsCharts.businessPie = new Chart(document.getElementById('chart-business-pie'), {
+            type: 'pie',
+            data: { labels: ['No Data'], datasets: [{ data: [1], backgroundColor: [theme.grid], borderWidth: 0 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { enabled: false } } }
+        });
+        if (legendEl) legendEl.innerHTML = '<div class="pie-legend-item" style="grid-column: span 2; justify-content: center;">No records in this range yet.</div>';
+        return;
+    }
+
+    analyticsCharts.businessPie = new Chart(document.getElementById('chart-business-pie'), {
+        type: 'pie',
+        data: {
+            labels: filteredLabels,
+            datasets: [{
+                data: filteredValues,
+                backgroundColor: filteredLabels.map(function(_, idx) { return palette[idx % palette.length]; }),
+                borderWidth: 2,
+                borderColor: document.body.classList.contains('dark-mode') ? '#1e1e1e' : '#ffffff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(ctx) {
+                            var val = ctx.parsed;
+                            var pct = Math.round((val / total) * 100);
+                            return ctx.label + ': ' + (isMoney ? formatINR(val) : val) + ' (' + pct + '%)';
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    if (legendEl) {
+        legendEl.innerHTML = filteredLabels.map(function(lbl, idx) {
+            var val = filteredValues[idx];
+            var pct = Math.round((val / total) * 100);
+            var col = palette[idx % palette.length];
+            return '<div class="pie-legend-item"><span class="pie-legend-swatch" style="background:' + col + '"></span><span>' + escapeAnalyticsHtml(lbl) + ' (' + pct + '%)</span></div>';
+        }).join('');
+    }
+}
+
+function renderMonthlyTrend() {
+    if (!getAnalyticsActiveData() || typeof Chart === 'undefined') return;
+    var data = getAnalyticsFiltered();
+    var theme = getChartTheme();
+    var months = getTrailingMonths(12);
+    var labels = months.map(function(m) { return m.fullLabel; });
+    var datasets = [];
+    var isMoney = false;
+
+    if (analyticsState.trendMode === 'spares') {
+        isMoney = true;
+        datasets = [
+            {
+                label: 'Spare Orders',
+                backgroundColor: theme.blue,
+                borderRadius: 2,
+                data: months.map(function(m) {
+                    return data.spareOrders.reduce(function(s, o) {
+                        var d = parseRecordDate(o.created_at || o.timestamp);
+                        return d && getMonthKey(d) === m.key ? s + parseMoney(o.amount_ordered) : s;
+                    }, 0);
+                })
+            },
+            {
+                label: 'Countersales',
+                backgroundColor: theme.teal,
+                borderRadius: 2,
+                data: months.map(function(m) {
+                    return data.spareCountersales.reduce(function(s, c) {
+                        var d = parseRecordDate(c.sale_date || c.created_at);
+                        return d && getMonthKey(d) === m.key ? s + parseMoney(c.amount) : s;
+                    }, 0);
+                })
+            }
+        ];
+    } else if (analyticsState.trendMode === 'finance') {
+        isMoney = true;
+        datasets = [
+            {
+                label: 'Fresh Finance',
+                backgroundColor: theme.blue,
+                borderRadius: 2,
+                data: months.map(function(m) {
+                    return data.finances.reduce(function(s, f) {
+                        var d = parseRecordDate(f.date_of_registration || f.created_at);
+                        var isFresh = String(f.fresh_exchange || '').toLowerCase() === 'fresh';
+                        return d && getMonthKey(d) === m.key && isFresh ? s + parseMoney(f.finance_amount) : s;
+                    }, 0);
+                })
+            },
+            {
+                label: 'Exchange Finance',
+                backgroundColor: theme.teal,
+                borderRadius: 2,
+                data: months.map(function(m) {
+                    return data.finances.reduce(function(s, f) {
+                        var d = parseRecordDate(f.date_of_registration || f.created_at);
+                        var isFresh = String(f.fresh_exchange || '').toLowerCase() === 'fresh';
+                        return d && getMonthKey(d) === m.key && !isFresh ? s + parseMoney(f.finance_amount) : s;
+                    }, 0);
+                })
+            }
+        ];
+    } else {
+        datasets = [
+            {
+                label: 'Leads Logged',
+                backgroundColor: theme.blue,
+                borderRadius: 2,
+                data: months.map(function(m) {
+                    return data.leads.filter(function(l) {
+                        var d = parseRecordDate(l.created_at || l.timestamp);
+                        return d && getMonthKey(d) === m.key;
+                    }).length;
+                })
+            },
+            {
+                label: 'Field Visits',
+                backgroundColor: theme.teal,
+                borderRadius: 2,
+                data: months.map(function(m) {
+                    return data.visits.filter(function(v) {
+                        var d = parseRecordDate(v.created_at || v.timestamp);
+                        return d && getMonthKey(d) === m.key;
+                    }).length;
+                })
+            }
+        ];
+    }
+
+    destroyAnalyticsChart('monthlyTrend');
+    analyticsCharts.monthlyTrend = new Chart(document.getElementById('chart-monthly-trend'), {
+        type: 'bar',
+        data: { labels: labels, datasets: datasets },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: { position: 'bottom', labels: { color: theme.text, boxWidth: 12, font: { size: 11 } } },
+                tooltip: {
+                    callbacks: {
+                        label: function(ctx) {
+                            return ctx.dataset.label + ': ' + (isMoney ? formatINR(ctx.parsed.y) : ctx.parsed.y);
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        color: theme.text,
+                        font: { size: 10 },
+                        precision: isMoney ? undefined : 0,
+                        callback: function(v) { return isMoney ? formatCompactINR(v) : v; }
+                    },
+                    grid: { color: theme.grid }
+                },
+                x: { ticks: { color: theme.text, font: { size: 10 } }, grid: { display: false } }
+            }
+        }
+    });
+}
+
+function renderEmployeeRankTable() {
+    var body = document.getElementById('analytics-employee-body');
+    if (!body || !getAnalyticsActiveData()) return;
+    var data = getAnalyticsFiltered();
+    var map = {};
+
+    function ensure(name, role) {
+        var key = String(name || 'Unknown').trim();
+        if (!map[key]) map[key] = { name: key, role: role || '', entries: 0, value: 0 };
+        else if (!map[key].role && role) map[key].role = role;
+        return map[key];
+    }
+
+    data.users.forEach(function(u) { ensure(u.name, u.role); });
+    data.tasks.forEach(function(t) { ensure(t.assignee_name, 'Assignee').entries += 1; });
+    data.leads.forEach(function(l) { ensure(l.telecaller_name, 'Telecaller').entries += 1; });
+    data.visits.forEach(function(v) { ensure(v.salesman_name, 'Salesman').entries += 1; });
+    data.spareOrders.forEach(function(o) {
+        var row = ensure(o.created_by_name, 'Spare Incharge');
+        row.entries += 1;
+        row.value += parseMoney(o.amount_ordered);
+    });
+    data.spareCountersales.forEach(function(c) {
+        var row = ensure(c.created_by_name, 'Spare Incharge');
+        row.entries += 1;
+        row.value += parseMoney(c.amount);
+    });
+    data.spareTransfers.forEach(function(t) {
+        var row = ensure(t.created_by_name, 'Spare Incharge');
+        row.entries += 1;
+        row.value += parseMoney(t.amount_sent);
+    });
+
+    var rows = Object.keys(map).map(function(k) { return map[k]; });
+    rows.sort(function(a, b) {
+        if (b.entries !== a.entries) return b.entries - a.entries;
+        if (b.value !== a.value) return b.value - a.value;
+        return a.name.localeCompare(b.name);
+    });
+
+    if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="3" class="rank-empty">No employees found.</td></tr>';
+        return;
+    }
+
+    body.innerHTML = rows.slice(0, 10).map(function(r) {
+        var roleTxt = r.role ? ' <small style="color:var(--text-light);font-weight:400;">(' + escapeAnalyticsHtml(r.role) + ')</small>' : '';
+        return '<tr>' +
+            '<td>' + escapeAnalyticsHtml(r.name) + roleTxt + '</td>' +
+            '<td class="pill-cell"><span class="rank-pill blue">' + r.entries + '</span></td>' +
+            '<td class="pill-cell"><span class="rank-pill teal">' + formatCompactINR(r.value) + '</span></td>' +
+        '</tr>';
+    }).join('');
+}
+
+function renderRightRankTable() {
+    var thead = document.getElementById('analytics-right-thead');
+    var tbody = document.getElementById('analytics-right-tbody');
+    if (!thead || !tbody || !getAnalyticsActiveData()) return;
+    var data = getAnalyticsFiltered();
+
+    if (analyticsState.tableMode === 'branches') {
+        thead.innerHTML = '<tr><th>Branch</th><th class="col-pill-head">Sent</th><th class="col-pill-head">Bill / Diff</th></tr>';
+        var bMap = {};
+        data.spareTransfers.forEach(function(t) {
+            var k = t.branch_name || 'Unknown';
+            if (!bMap[k]) bMap[k] = { name: k, sent: 0, billed: 0, diff: 0 };
+            bMap[k].sent += parseMoney(t.amount_sent);
+            bMap[k].billed += parseMoney(t.month_bill_amount);
+            bMap[k].diff += parseMoney(t.difference);
+        });
+        var bRows = Object.keys(bMap).map(function(k) { return bMap[k]; }).sort(function(a, b) { return b.sent - a.sent; });
+        if (!bRows.length) {
+            tbody.innerHTML = '<tr><td colspan="3" class="rank-empty">No branch transfers logged yet.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = bRows.map(function(r) {
+            var cls = r.diff < 0 ? 'red' : 'teal';
+            return '<tr>' +
+                '<td>' + escapeAnalyticsHtml(r.name) + '</td>' +
+                '<td class="pill-cell"><span class="rank-pill blue">' + formatCompactINR(r.sent) + '</span></td>' +
+                '<td class="pill-cell"><span class="rank-pill ' + cls + '">' + formatCompactINR(r.billed) + '</span></td>' +
+            '</tr>';
+        }).join('');
+    } else if (analyticsState.tableMode === 'villages') {
+        thead.innerHTML = '<tr><th>Village</th><th class="col-pill-head">Leads</th><th class="col-pill-head">Visits</th></tr>';
+        var vMap = {};
+        data.leads.forEach(function(l) {
+            var k = String(l.village || 'Unknown').trim();
+            if (!vMap[k]) vMap[k] = { name: k, leads: 0, visits: 0 };
+            vMap[k].leads += 1;
+        });
+        data.visits.forEach(function(v) {
+            var k = String(v.village || 'Unknown').trim();
+            if (!vMap[k]) vMap[k] = { name: k, leads: 0, visits: 0 };
+            vMap[k].visits += 1;
+        });
+        var vRows = Object.keys(vMap).map(function(k) { return vMap[k]; }).sort(function(a, b) { return (b.leads + b.visits) - (a.leads + a.visits); });
+        if (!vRows.length) {
+            tbody.innerHTML = '<tr><td colspan="3" class="rank-empty">No village leads or visits logged yet.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = vRows.slice(0, 10).map(function(r) {
+            return '<tr>' +
+                '<td>' + escapeAnalyticsHtml(r.name) + '</td>' +
+                '<td class="pill-cell"><span class="rank-pill blue">' + r.leads + '</span></td>' +
+                '<td class="pill-cell"><span class="rank-pill teal">' + r.visits + '</span></td>' +
+            '</tr>';
+        }).join('');
+    } else {
+        thead.innerHTML = '<tr><th>Financer</th><th class="col-pill-head">Deals</th><th class="col-pill-head">Total ₹</th></tr>';
+        var fnMap = {};
+        data.finances.forEach(function(f) {
+            var k = f.financer_name || 'Unknown';
+            if (!fnMap[k]) fnMap[k] = { name: k, deals: 0, amount: 0 };
+            fnMap[k].deals += 1;
+            fnMap[k].amount += parseMoney(f.finance_amount);
+        });
+        var fnRows = Object.keys(fnMap).map(function(k) { return fnMap[k]; }).sort(function(a, b) { return b.amount - a.amount; });
+        if (!fnRows.length) {
+            tbody.innerHTML = '<tr><td colspan="3" class="rank-empty">No finance records logged yet.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = fnRows.map(function(r) {
+            return '<tr>' +
+                '<td>' + escapeAnalyticsHtml(r.name) + '</td>' +
+                '<td class="pill-cell"><span class="rank-pill blue">' + r.deals + '</span></td>' +
+                '<td class="pill-cell"><span class="rank-pill teal">' + formatCompactINR(r.amount) + '</span></td>' +
+            '</tr>';
+        }).join('');
+    }
+}
+
 // Init
 initLogin();
-// Force Vercel deployment (v12)
+// Force Vercel deployment (v13)

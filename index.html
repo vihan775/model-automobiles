@@ -9,11 +9,13 @@
     <!-- Supabase JS Client -->
     <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
     
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles.css?v=13">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
+    
+    <!-- Chart.js for Master Accounts Analytics Dashboard -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
     
     <!-- Google Translate Script -->
     <script type="text/javascript">
@@ -195,9 +197,186 @@
                 </div>
             </div>
 
-            <div class="content" id="owner-master-accounts-tab" style="display: none;">
-                <h2>Master Accounts</h2>
-                <p>This section is currently blank and reserved for future master account features.</p>
+            <div class="content owner-tab-content analytics-dashboard-wrap" id="owner-master-accounts-tab" style="display: none;">
+                <div class="analytics-header">
+                    <div>
+                        <h2 class="analytics-main-title">Master Accounts — Business Analytics</h2>
+                        <p class="analytics-subtitle" id="analytics-last-updated">Live metrics synced directly from Supabase</p>
+                    </div>
+                    <div class="analytics-controls">
+                        <div class="analytics-source-toggle" role="group" aria-label="Data Source">
+                            <button type="button" id="analytics-mode-live" class="analytics-mode-btn active">Live Data</button>
+                            <button type="button" id="analytics-mode-sample" class="analytics-mode-btn">Sample Preview</button>
+                        </div>
+                        <select id="analytics-range-filter" class="analytics-select" aria-label="Time Range">
+                            <option value="all" selected>All Time</option>
+                            <option value="year">This Year</option>
+                            <option value="90">Last 90 Days</option>
+                            <option value="30">Last 30 Days</option>
+                        </select>
+                        <button type="button" id="analytics-refresh-btn" class="analytics-refresh-btn">Refresh</button>
+                    </div>
+                </div>
+
+                <div id="analytics-sample-banner" class="analytics-banner analytics-banner-sample" style="display: none;">Sample Preview Mode — Showing simulated 12-month data so you can preview how Master Accounts looks as records grow. Click <strong>Live Data</strong> to return to real Supabase numbers.</div>
+                <div id="analytics-loading" class="analytics-banner" style="display: none;">Loading live business data from Supabase...</div>
+                <div id="analytics-error" class="analytics-banner analytics-banner-error" style="display: none;"></div>
+
+                <!-- Summary KPI Strip -->
+                <div class="analytics-kpi-strip">
+                    <div class="analytics-kpi-tile">
+                        <span class="kpi-label">Total Finance Volume</span>
+                        <span class="kpi-value" id="kpi-finance-total">₹0</span>
+                        <span class="kpi-sub" id="kpi-finance-sub">0 deals</span>
+                    </div>
+                    <div class="analytics-kpi-tile">
+                        <span class="kpi-label">Spare Countersales</span>
+                        <span class="kpi-value" id="kpi-spare-sales">₹0</span>
+                        <span class="kpi-sub" id="kpi-spare-sales-sub">0 sales logged</span>
+                    </div>
+                    <div class="analytics-kpi-tile">
+                        <span class="kpi-label">Spare Orders Placed</span>
+                        <span class="kpi-value" id="kpi-spare-orders">₹0</span>
+                        <span class="kpi-sub" id="kpi-spare-orders-sub">0 orders logged</span>
+                    </div>
+                    <div class="analytics-kpi-tile">
+                        <span class="kpi-label">Team / Leads / Visits</span>
+                        <span class="kpi-value" id="kpi-team-total">0 Staff</span>
+                        <span class="kpi-sub" id="kpi-ops-sub">0 leads • 0 visits • 0 tasks</span>
+                    </div>
+                </div>
+
+                <!-- Row 1: 4 Mini Chart Cards -->
+                <div class="analytics-row analytics-row-4">
+                    <div class="analytics-card">
+                        <div class="analytics-card-title">Spare Billing Ratio</div>
+                        <div class="analytics-gauge-wrap">
+                            <svg id="analytics-gauge-svg" viewBox="0 0 220 145" class="analytics-gauge-svg" aria-label="Spare Billing Ratio Gauge">
+                                <defs>
+                                    <linearGradient id="gaugeTrackGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#e53935"/>
+                                        <stop offset="50%" stop-color="#fbc02d"/>
+                                        <stop offset="100%" stop-color="#1f9d6b"/>
+                                    </linearGradient>
+                                </defs>
+                                <circle cx="110" cy="108" r="76" fill="none" stroke="#e9ecef" stroke-width="20" stroke-dasharray="238.76 477.52" stroke-linecap="round" transform="rotate(180 110 108)"/>
+                                <circle cx="110" cy="108" r="76" fill="none" stroke="url(#gaugeTrackGrad)" stroke-width="18" stroke-dasharray="238.76 477.52" transform="rotate(180 110 108)"/>
+                                <line x1="110" y1="108" x2="110" y2="42" stroke="#1e293b" stroke-width="4" stroke-linecap="round" id="analytics-gauge-needle" style="transform-origin: 110px 108px; transform: rotate(-90deg); transition: transform 0.6s ease;"/>
+                                <circle cx="110" cy="108" r="8" fill="#1e293b" id="analytics-gauge-hub"/>
+                                <text x="110" y="136" text-anchor="middle" class="gauge-readout" id="analytics-gauge-value">0%</text>
+                            </svg>
+                            <div class="analytics-card-foot-note" id="analytics-gauge-note">Recovered vs ordered spares</div>
+                        </div>
+                    </div>
+
+                    <div class="analytics-card">
+                        <div class="analytics-card-title">Visit Conversion Rate</div>
+                        <div class="analytics-pill-top" id="analytics-conv-pill">0%</div>
+                        <div class="analytics-mini-chart"><canvas id="chart-conversion-bar"></canvas></div>
+                        <div class="analytics-compare-row">
+                            <div class="analytics-compare-box">
+                                <span class="compare-lbl">Prev Month</span>
+                                <span class="compare-badge blue" id="analytics-conv-prev">0%</span>
+                            </div>
+                            <div class="analytics-compare-box">
+                                <span class="compare-lbl">This Month</span>
+                                <span class="compare-badge teal" id="analytics-conv-curr">0%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="analytics-card">
+                        <div class="analytics-card-title">Finance Registration</div>
+                        <div class="analytics-pill-top" id="analytics-reg-pill">0%</div>
+                        <div class="analytics-mini-chart"><canvas id="chart-finance-reg-line"></canvas></div>
+                        <div class="analytics-compare-row">
+                            <div class="analytics-compare-box">
+                                <span class="compare-lbl">Fresh</span>
+                                <span class="compare-badge blue" id="analytics-fin-fresh">0</span>
+                            </div>
+                            <div class="analytics-compare-box">
+                                <span class="compare-lbl">Exchange</span>
+                                <span class="compare-badge teal" id="analytics-fin-exchange">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="analytics-card">
+                        <div class="analytics-card-title">Avg Countersale</div>
+                        <div class="analytics-pill-top" id="analytics-avg-pill">₹0</div>
+                        <div class="analytics-mini-chart"><canvas id="chart-countersale-area"></canvas></div>
+                        <div class="analytics-compare-row">
+                            <div class="analytics-compare-box">
+                                <span class="compare-lbl">Prev Month</span>
+                                <span class="compare-badge blue" id="analytics-cs-prev">₹0</span>
+                            </div>
+                            <div class="analytics-compare-box">
+                                <span class="compare-lbl">This Month</span>
+                                <span class="compare-badge teal" id="analytics-cs-curr">₹0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 2: Pie Chart + Wide Monthly Trend Chart -->
+                <div class="analytics-row analytics-row-2">
+                    <div class="analytics-card">
+                        <div class="analytics-card-title">Business Mix</div>
+                        <div class="analytics-mini-tabs" id="pie-mode-tabs">
+                            <button type="button" class="analytics-tab-btn active" data-pie="activity">Activity</button>
+                            <button type="button" class="analytics-tab-btn" data-pie="financers">Financers</button>
+                            <button type="button" class="analytics-tab-btn" data-pie="team">Team</button>
+                        </div>
+                        <div class="analytics-pie-wrap"><canvas id="chart-business-pie"></canvas></div>
+                        <div class="analytics-pie-legend" id="analytics-pie-legend"></div>
+                    </div>
+
+                    <div class="analytics-card">
+                        <div class="analytics-card-title">Monthly Performance Trend</div>
+                        <div class="analytics-mini-tabs" id="trend-mode-tabs">
+                            <button type="button" class="analytics-tab-btn active" data-trend="spares">Spare Parts (₹)</button>
+                            <button type="button" class="analytics-tab-btn" data-trend="finance">Finance (₹)</button>
+                            <button type="button" class="analytics-tab-btn" data-trend="pipeline">Leads &amp; Visits</button>
+                        </div>
+                        <div class="analytics-trend-wrap"><canvas id="chart-monthly-trend"></canvas></div>
+                    </div>
+                </div>
+
+                <!-- Row 3: Two Ranked Breakdown Tables with Colored Pill Bars -->
+                <div class="analytics-row analytics-row-tables">
+                    <div class="analytics-card">
+                        <div class="analytics-card-title">Team &amp; Employee Activity</div>
+                        <div class="analytics-table-scroll">
+                            <table class="analytics-rank-table">
+                                <thead>
+                                    <tr>
+                                        <th>Employee / Role</th>
+                                        <th class="col-pill-head">Entries</th>
+                                        <th class="col-pill-head">₹ Handled</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="analytics-employee-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="analytics-card">
+                        <div class="analytics-card-title">Branches, Villages &amp; Financers</div>
+                        <div class="analytics-mini-tabs" id="table-mode-tabs">
+                            <button type="button" class="analytics-tab-btn active" data-tbl="branches">Branches</button>
+                            <button type="button" class="analytics-tab-btn" data-tbl="villages">Villages</button>
+                            <button type="button" class="analytics-tab-btn" data-tbl="financers">Financers</button>
+                        </div>
+                        <div class="analytics-table-scroll">
+                            <table class="analytics-rank-table">
+                                <thead id="analytics-right-thead"></thead>
+                                <tbody id="analytics-right-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="analytics-footer-note">All charts and tables are generated live from Supabase tables: <code>users</code>, <code>tasks</code>, <code>leads</code>, <code>visits</code>, <code>finances</code>, <code>spare_orders</code>, <code>spare_countersales</code>, and <code>spare_branch_transfers</code>.</p>
             </div>
         </div>
 
@@ -645,6 +824,6 @@
         </div>
     </div>
 
-    <script src="app.js?v=11"></script>
+    <script src="app.js?v=13"></script>
 </body>
 </html>
