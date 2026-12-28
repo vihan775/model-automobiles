@@ -2,45 +2,58 @@
 const SUPABASE_URL = 'https://sbyookvpqghxvyupakjj.supabase.co';
 
 // --- Global Settings (Theme & Language) ---
-function initGlobalSettings() {
-    // 1. Theme Toggle
+function syncThemeButtons() {
+    const isDark = document.body.classList.contains('dark-mode');
     const themeBtn = document.getElementById('theme-toggle');
+    if (themeBtn) {
+        themeBtn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+    }
+}
+
+function toggleGlobalTheme() {
+    document.body.classList.toggle('dark-mode');
+    localStorage.setItem('modelAutoTheme', document.body.classList.contains('dark-mode') ? 'dark' : 'light');
+    syncThemeButtons();
+    if (typeof refreshAnalyticsTheme === 'function') refreshAnalyticsTheme();
+}
+
+function initGlobalSettings() {
+    // 1. Theme Toggle (sidebar + login + navbar mirrors)
     const savedTheme = localStorage.getItem('modelAutoTheme');
-    
     if (savedTheme === 'dark') {
         document.body.classList.add('dark-mode');
-        if (themeBtn) themeBtn.innerHTML = '☀️ Light Mode';
     }
-    
-    if (themeBtn) {
-        themeBtn.addEventListener('click', () => {
-            document.body.classList.toggle('dark-mode');
-            if (document.body.classList.contains('dark-mode')) {
-                localStorage.setItem('modelAutoTheme', 'dark');
-                themeBtn.innerHTML = '☀️ Light Mode';
-            } else {
-                localStorage.setItem('modelAutoTheme', 'light');
-                themeBtn.innerHTML = '🌙 Dark Mode';
-            }
-            if (typeof refreshAnalyticsTheme === 'function') refreshAnalyticsTheme();
-        });
+    syncThemeButtons();
+
+    const themeBtn = document.getElementById('theme-toggle');
+    if (themeBtn) themeBtn.addEventListener('click', toggleGlobalTheme);
+    const loginThemeBtn = document.getElementById('login-theme-btn');
+    if (loginThemeBtn) loginThemeBtn.addEventListener('click', toggleGlobalTheme);
+    document.querySelectorAll('.nav-theme-mirror').forEach(btn => {
+        btn.addEventListener('click', toggleGlobalTheme);
+    });
+
+    // 2. Custom Language Dropdown to Google Translate (sidebar + login mirror)
+    const langSelect = document.getElementById('language-dropdown');
+    const loginLang = document.getElementById('login-lang-mirror');
+    const savedLang = localStorage.getItem('modelAutoLang') || 'en';
+
+    function applyLang(langCode) {
+        localStorage.setItem('modelAutoLang', langCode);
+        if (langSelect) langSelect.value = langCode;
+        if (loginLang) loginLang.value = langCode;
+        changeGoogleTranslateLanguage(langCode);
     }
 
-    // 2. Custom Language Dropdown to Google Translate
-    const langSelect = document.getElementById('language-dropdown');
-    const savedLang = localStorage.getItem('modelAutoLang') || 'en';
-    
     if (langSelect) {
         langSelect.value = savedLang;
-        // Trigger translation when user changes custom dropdown
-        langSelect.addEventListener('change', (e) => {
-            const langCode = e.target.value;
-            localStorage.setItem('modelAutoLang', langCode);
-            changeGoogleTranslateLanguage(langCode);
-        });
+        langSelect.addEventListener('change', (e) => applyLang(e.target.value));
     }
-    
-    // Automatically apply saved language on load (wait for GT widget to load)
+    if (loginLang) {
+        loginLang.value = savedLang;
+        loginLang.addEventListener('change', (e) => applyLang(e.target.value));
+    }
+
     if (savedLang !== 'en') {
         setTimeout(() => changeGoogleTranslateLanguage(savedLang), 1500);
     }
@@ -119,6 +132,10 @@ function switchOwnerTab(tabId) {
     });
     const selected = document.getElementById(tabId);
     if (selected) selected.style.display = 'block';
+
+    document.querySelectorAll('.sidebar-item[data-tab]').forEach(link => {
+        link.classList.toggle('active', link.getAttribute('data-tab') === tabId);
+    });
     
     if (tabId === 'owner-home-tab') {
         document.body.classList.add('showroom-active');
@@ -140,18 +157,36 @@ function switchOwnerTab(tabId) {
 function populateSidebar() {
     var container = document.querySelector('.sidebar-links');
     if (!currentUser || !container) return;
-    
+
     if (currentUser.role === 'Owner') {
         container.innerHTML = `
-            <a href="#" class="sidebar-item" onclick="switchOwnerTab('owner-home-tab')">🏠 Home Showroom</a>
-            <a href="#" class="sidebar-item" onclick="switchOwnerTab('owner-manage-employees-tab')">👥 Manage Employees</a>
-            <a href="#" class="sidebar-item" onclick="switchOwnerTab('owner-finance-records-tab')">💰 Finance Records</a>
-            <a href="#" class="sidebar-item" onclick="switchOwnerTab('owner-salesman-data-tab')">📈 Salesman Data</a>
-            <a href="#" class="sidebar-item" onclick="switchOwnerTab('owner-spare-logs-tab')">🛠️ Spare Incharge Logs</a>
-            <a href="#" class="sidebar-item" onclick="switchOwnerTab('owner-master-accounts-tab')">🏦 Master Accounts</a>
+            <a href="#" class="sidebar-item active" data-tab="owner-home-tab" onclick="switchOwnerTab('owner-home-tab')">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                <span>Home Showroom</span>
+            </a>
+            <a href="#" class="sidebar-item" data-tab="owner-master-accounts-tab" onclick="switchOwnerTab('owner-master-accounts-tab')">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                <span>Master Accounts</span>
+            </a>
+            <a href="#" class="sidebar-item" data-tab="owner-manage-employees-tab" onclick="switchOwnerTab('owner-manage-employees-tab')">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span>Manage Employees</span>
+            </a>
+            <a href="#" class="sidebar-item" data-tab="owner-finance-records-tab" onclick="switchOwnerTab('owner-finance-records-tab')">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                <span>Finance &amp; Field Records</span>
+            </a>
+            <a href="#" class="sidebar-item" data-tab="owner-salesman-data-tab" onclick="switchOwnerTab('owner-salesman-data-tab')">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                <span>Salesman Data</span>
+            </a>
+            <a href="#" class="sidebar-item" data-tab="owner-spare-logs-tab" onclick="switchOwnerTab('owner-spare-logs-tab')">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                <span>Spare Incharge Logs</span>
+            </a>
         `;
     } else {
-        container.innerHTML = `<a href="#" class="sidebar-item">📊 My Activities</a>`;
+        container.innerHTML = `<a href="#" class="sidebar-item active">My Activities</a>`;
     }
 }
 
@@ -170,6 +205,9 @@ async function switchScreen(screenId) {
 }
 
 // --- Login Logic ---
+var EYE_OPEN_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+var EYE_OFF_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+
 function initLogin() {
     document.getElementById('login-username').value = '';
     document.getElementById('login-password').value = '';
@@ -177,7 +215,10 @@ function initLogin() {
     var pwdField = document.getElementById('login-password');
     pwdField.setAttribute('type', 'password');
     var eyeIcon = document.getElementById('toggle-password');
-    if (eyeIcon) eyeIcon.textContent = '\u{1F441}\uFE0F';
+    if (eyeIcon) {
+        eyeIcon.innerHTML = EYE_OPEN_SVG;
+        eyeIcon.setAttribute('aria-label', 'Show password');
+    }
     
     var rememberCheckbox = document.getElementById('login-remember');
     if (rememberCheckbox) rememberCheckbox.checked = false;
@@ -204,10 +245,12 @@ function initLogin() {
             var pwdField = document.getElementById('login-password');
             if (pwdField.getAttribute('type') === 'password') {
                 pwdField.setAttribute('type', 'text');
-                toggleBtn.textContent = '\u{1F648}';
+                toggleBtn.innerHTML = EYE_OFF_SVG;
+                toggleBtn.setAttribute('aria-label', 'Hide password');
             } else {
                 pwdField.setAttribute('type', 'password');
-                toggleBtn.textContent = '\u{1F441}\uFE0F';
+                toggleBtn.innerHTML = EYE_OPEN_SVG;
+                toggleBtn.setAttribute('aria-label', 'Show password');
             }
         });
     }
@@ -369,6 +412,8 @@ function renderTractors() {
 
 function openTractorModalByData(tractor) {
     document.getElementById('modal-tractor-name').textContent = tractor.name;
+    var badge = document.getElementById('modal-hp-badge');
+    if (badge) badge.textContent = tractor.hp.toUpperCase() + ' CATEGORY';
     document.getElementById('modal-hp').textContent = tractor.hp;
     document.getElementById('modal-cc').textContent = tractor.cc;
     document.getElementById('modal-cylinders').textContent = tractor.cyl;

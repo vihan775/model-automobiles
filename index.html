@@ -1,22 +1,23 @@
-<!-- Trigger rebuild -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Model Automobiles Employee Tracker</title>
-    
+    <title>Model Automobiles — Gondia | Dealership Portal</title>
+
     <!-- Supabase JS Client -->
     <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-    
-    <link rel="stylesheet" href="styles.css?v=13">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-    
+
     <!-- Chart.js for Master Accounts Analytics Dashboard -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-    
+
+    <!-- Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="styles.css?v=14">
+
     <!-- Google Translate Script -->
     <script type="text/javascript">
         function googleTranslateElementInit() {
@@ -32,119 +33,281 @@
 <body>
     <!-- Massive Scrolling Background for Showroom -->
     <div id="scrolling-farm-bg">
-        <img src="images/farm_part1.jpg" alt="Farm Sky">
-        <img src="images/farm_part2.jpg" alt="Farm Field 1">
-        <img src="images/farm_part3.jpg" alt="Farm Field 2">
-        <img src="images/farm_part4.jpg" alt="Farm Field 3">
-        <img src="images/farm_part5.jpg" alt="Farm Field 4">
+        <img src="images/farm_part1.jpg" alt="Lush green farm sky">
+        <img src="images/farm_part2.jpg" alt="Farm landscape section 2">
+        <img src="images/farm_part3.jpg" alt="Farm landscape section 3">
+        <img src="images/farm_part4.jpg" alt="Farm landscape section 4">
+        <img src="images/farm_part5.jpg" alt="Farm landscape section 5">
     </div>
 
     <div id="google_translate_element"></div>
+
     <div id="app-container">
-        
+
         <!-- Sidebar Overlay -->
         <div id="sidebar-overlay" class="sidebar-overlay"></div>
 
-        <!-- Slide-out Sidebar -->
-        <div id="sidebar" class="sidebar">
-            <button id="close-sidebar" class="close-btn">&times;</button>
+        <!-- Slide-out Navigation Drawer -->
+        <aside id="sidebar" class="sidebar" aria-label="Portal Navigation">
+            <div class="sidebar-top">
+                <div class="sidebar-brand notranslate">
+                    <span class="brand-mark">M</span>
+                    <div>
+                        <div class="brand-name"><span class="logo-red">MODEL</span> AUTOMOBILES</div>
+                        <div class="brand-city">GONDIA</div>
+                    </div>
+                </div>
+                <button id="close-sidebar" class="close-btn" aria-label="Close menu">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+
             <div class="sidebar-content">
                 <div class="sidebar-profile">
-                    <div class="profile-avatar">👤</div>
+                    <div class="profile-avatar">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+                    </div>
                     <div class="profile-info">
-                        <h3>My Profile</h3>
-                        <p id="sidebar-user-name">Not Logged In</p>
-                        <small id="sidebar-user-role" style="color: var(--primary-red); font-weight: 600;"></small>
+                        <p id="sidebar-user-name" class="profile-name">Not Logged In</p>
+                        <small id="sidebar-user-role" class="profile-role"></small>
                     </div>
                 </div>
-                <div class="sidebar-links">
-                    <a href="#" class="sidebar-item">📊 My Activities</a>
-                </div>
+
+                <div class="sidebar-section-label">Workspace</div>
+                <nav class="sidebar-links">
+                    <a href="#" class="sidebar-item">My Activities</a>
+                </nav>
+
                 <div class="sidebar-footer">
                     <div class="help-section">
-                        <h4>Help & Support</h4>
-                        <p>If urgent call:</p>
-                        <a href="tel:8830207498" class="phone-link">📞 8830207498</a>
+                        <div class="help-title">Help &amp; Support</div>
+                        <p>Urgent assistance</p>
+                        <a href="tel:8830207498" class="phone-link">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.34 1.77.65 2.6a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.83.31 1.7.53 2.6.65A2 2 0 0 1 22 16.92z"/></svg>
+                            <span>8830207498</span>
+                        </a>
                     </div>
-                    <div class="settings-group">
-                        <button id="theme-toggle" class="theme-toggle-btn">🌙 Dark Mode</button>
-                        <select id="language-dropdown" class="language-select">
-                            <option value="en">English (English)</option>
-                            <option value="hi">Hindi (हिन्दी)</option>
-                            <option value="mr">Marathi (मराठी)</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-        </div>
 
-        <!-- Login Screen -->
-        <div id="role-selection" class="screen active">
-            <div class="logo-container notranslate">
-                <h1 class="logo-text"><span class="logo-red">MODEL</span><br><span class="logo-black">AUTOMOBILES</span></h1>
-                <p class="logo-subtext">GONDIA</p>
-            </div>
-            <h2>System Login</h2>
-            <p>Select your profile to continue.</p>
-            <form id="login-form" style="max-width: 400px; margin: 0 auto;">
-                <div class="form-group">
-                    <label for="login-username">Name or Phone Number</label>
-                    <input type="text" id="login-username" required>
-                </div>
-                <div class="form-group">
-                    <label for="login-password">Password</label>
-                    <div style="position: relative;">
-                        <input type="password" id="login-password" required style="width: 100%; padding-right: 40px;">
-                        <span id="toggle-password" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; user-select: none; font-size: 1.2rem;">👁️</span>
+                    <div class="settings-group">
+                        <button id="theme-toggle" type="button" class="theme-toggle-btn">Dark Mode</button>
+                        <div class="lang-wrap">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                            <select id="language-dropdown" class="language-select" aria-label="Language">
+                                <option value="en">English</option>
+                                <option value="hi">Hindi (हिन्दी)</option>
+                                <option value="mr">Marathi (मराठी)</option>
+                            </select>
+                        </div>
                     </div>
                 </div>
-                <div class="form-group" style="display: flex; align-items: center; gap: 8px; margin-top: 15px;">
-                    <input type="checkbox" id="login-remember" style="width: auto;">
-                    <label for="login-remember" style="margin: 0; font-weight: normal;">Remember Me</label>
+            </div>
+        </aside>
+
+        <!-- LANDING / LOGIN SCREEN (Full-bleed cinematic split hero) -->
+        <section id="role-selection" class="screen active login-page">
+            <!-- Left Dealership Showcase Hero -->
+            <div class="login-hero">
+                <div class="login-hero-bg" style="background-image: url('images/farm_part1.jpg');"></div>
+                <div class="login-hero-scrim"></div>
+                <div class="login-hero-inner">
+                    <div class="hero-brand notranslate">
+                        <span class="brand-mark brand-mark-lg">M</span>
+                        <div>
+                            <div class="hero-brand-title"><span class="hero-brand-accent">MODEL</span> AUTOMOBILES</div>
+                            <div class="hero-brand-sub">GONDIA &bull; AUTHORIZED SWARAJ DEALERSHIP</div>
+                        </div>
+                    </div>
+
+                    <div class="hero-copy">
+                        <span class="hero-kicker">
+                            <span class="kicker-dot"></span>
+                            Operations &amp; Showroom Suite
+                        </span>
+                        <h1 class="hero-headline">Built for the field.<br>Engineered for control.</h1>
+                        <p class="hero-desc">One unified command center for tractor showroom inventory, telecalling leads, village visits, finance approvals, spare parts billing, and live business analytics.</p>
+                    </div>
+
+                    <div class="hero-showcase">
+                        <div class="hero-tractor-stage">
+                            <div class="hero-tractor-glow"></div>
+                            <img src="images/tractors/tractor13.png" alt="Swaraj 969 FE Flagship Tractor" class="hero-tractor-img">
+                            <div class="hero-tractor-caption">
+                                <span class="caption-badge">65 HP FLAGSHIP</span>
+                                <span class="caption-name">Swaraj 969 FE</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hero-stats">
+                        <div class="hero-stat">
+                            <div class="hero-stat-num">23</div>
+                            <div class="hero-stat-lbl">Tractor Models</div>
+                        </div>
+                        <div class="hero-stat-div"></div>
+                        <div class="hero-stat">
+                            <div class="hero-stat-num">4</div>
+                            <div class="hero-stat-lbl">Branches</div>
+                        </div>
+                        <div class="hero-stat-div"></div>
+                        <div class="hero-stat">
+                            <div class="hero-stat-num">7</div>
+                            <div class="hero-stat-lbl">Role Portals</div>
+                        </div>
+                    </div>
                 </div>
-                <p id="login-error" style="color: var(--primary-red); font-weight: 600; display: none; margin-bottom: 15px;">Invalid credentials, please try again.</p>
-                <button type="submit" class="btn submit-btn">Log In</button>
-            </form>
-        </div>
+            </div>
+
+            <!-- Right Sign-In Panel -->
+            <div class="login-auth-side">
+                <div class="login-topbar">
+                    <div class="mobile-hero-brand notranslate">
+                        <span class="brand-mark">M</span>
+                        <span><strong>MODEL</strong> AUTOMOBILES</span>
+                    </div>
+                    <div class="login-top-actions">
+                        <select id="login-lang-mirror" class="login-mini-select" aria-label="Language">
+                            <option value="en">EN</option>
+                            <option value="hi">HI</option>
+                            <option value="mr">MR</option>
+                        </select>
+                        <button type="button" id="login-theme-btn" class="icon-pill-btn" aria-label="Toggle theme">
+                            <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                            <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="login-card-wrap">
+                    <div class="login-heading">
+                        <h2>Welcome back</h2>
+                        <p>Sign in with your dealership ID or phone number to access your workspace.</p>
+                    </div>
+
+                    <form id="login-form" class="login-form">
+                        <div class="form-group">
+                            <label for="login-username">Name or Phone Number</label>
+                            <div class="input-icon-wrap">
+                                <svg class="input-lead-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+                                <input type="text" id="login-username" placeholder="e.g. vihan or 8830207498" autocomplete="username" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="login-password">Password</label>
+                            <div class="input-icon-wrap">
+                                <svg class="input-lead-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                                <input type="password" id="login-password" placeholder="Enter your password" autocomplete="current-password" required>
+                                <button type="button" id="toggle-password" class="eye-toggle-btn" aria-label="Show password">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="login-row-meta">
+                            <label class="remember-label" for="login-remember">
+                                <input type="checkbox" id="login-remember">
+                                <span>Keep me signed in</span>
+                            </label>
+                            <a href="tel:8830207498" class="support-link">Need help?</a>
+                        </div>
+
+                        <p id="login-error" class="login-error-box" style="display: none;">
+                            Invalid credentials, please try again.
+                        </p>
+
+                        <button type="submit" class="btn submit-btn login-submit-btn">Sign In</button>
+                    </form>
+
+                    <div class="login-branch-tags">
+                        <span>Gondia HQ</span>
+                        <span>Deori</span>
+                        <span>Saundad</span>
+                        <span>Arjuni Moregaon</span>
+                        <span>Amgaon</span>
+                    </div>
+                </div>
+
+                <footer class="login-footer">
+                    <span>Model Automobiles &bull; Gondia</span>
+                    <a href="tel:8830207498">Support: 8830207498</a>
+                </footer>
+            </div>
+        </section>
 
         <!-- OWNER DASHBOARD -->
         <div id="owner-dashboard" class="screen">
             <nav class="navbar">
-                <div style="display: flex; align-items: center; gap: 15px;">
-                    <button class="hamburger-btn">☰</button>
-                    <div class="nav-brand">Owner Panel</div>
+                <div class="nav-left">
+                    <button class="hamburger-btn" aria-label="Open menu">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+                    </button>
+                    <div class="nav-brand-group">
+                        <span class="nav-brand notranslate">MODEL <span class="nav-brand-dark">AUTOMOBILES</span></span>
+                        <span class="nav-role-badge">Owner Panel</span>
+                    </div>
                 </div>
-                <button class="btn-logout" onclick="logout()">Log Out</button>
+                <div class="nav-right">
+                    <button type="button" class="icon-pill-btn nav-theme-mirror" aria-label="Toggle theme">
+                        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    </button>
+                    <button class="btn-logout" onclick="logout()">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                        <span>Log Out</span>
+                    </button>
+                </div>
             </nav>
-            <div class="content owner-tab-content showroom-container" id="owner-home-tab" style="max-width: 100%; padding: 40px 20px;">
-                <h2 style="color: white; text-align: center; text-shadow: 0 2px 10px rgba(0,0,0,0.5); font-size: 2.5rem;">Swaraj Tractor Showroom</h2>
+
+            <!-- Showroom Tab -->
+            <div class="content owner-tab-content showroom-container" id="owner-home-tab">
+                <div class="showroom-hero-banner">
+                    <span class="showroom-pill">AUTHORIZED SWARAJ LINEUP</span>
+                    <h2>Swaraj Tractor Showroom</h2>
+                    <p>Explore all 23 models sorted by horsepower. Click any tractor to view full specifications.</p>
+                </div>
                 <div id="tractor-grid">
                     <!-- Populated by JS -->
                 </div>
             </div>
-            
+
+            <!-- Manage Employees Tab -->
             <div class="content owner-tab-content" id="owner-manage-employees-tab" style="display: none;">
-                <h2>Manage Employees</h2>
-                <form id="manage-users-form">
-                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                        <input type="text" id="new-user-name" placeholder="Employee Name" required style="flex: 1; padding: 10px;">
-                        <input type="tel" id="new-user-phone" placeholder="Phone Number" required style="flex: 1; padding: 10px;">
-                        <input type="password" id="new-user-password" placeholder="Password" required style="flex: 1; padding: 10px;">
-                        <select id="new-user-role" required style="padding: 10px;">
-                            <option value="">Select Role</option>
-                            <option value="Manager">Manager</option>
-                            <option value="Telecaller">Telecaller</option>
-                            <option value="Salesman">Salesman</option>
-                            <option value="Serviceman">Serviceman</option>
-                            <option value="Finance">Finance</option>
-                            <option value="Spare Incharge">Spare Incharge</option>
-                            <option value="Owner">Owner</option>
-                        </select>
-                        <button type="submit" class="btn primary-btn" style="width: 100%; margin-top: 5px;">Add User</button>
+                <div class="page-head">
+                    <h2>Manage Employees</h2>
+                    <p>Add new staff accounts, update passwords, or assign dealership roles.</p>
+                </div>
+                <form id="manage-users-form" class="ui-form-card">
+                    <div class="form-grid-4">
+                        <div class="form-group">
+                            <label for="new-user-name">Employee Name</label>
+                            <input type="text" id="new-user-name" placeholder="Full name or ID" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="new-user-phone">Phone Number</label>
+                            <input type="tel" id="new-user-phone" placeholder="10-digit mobile" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="new-user-password">Password</label>
+                            <input type="password" id="new-user-password" placeholder="Create password" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="new-user-role">Role</label>
+                            <select id="new-user-role" required>
+                                <option value="">Select Role</option>
+                                <option value="Manager">Manager</option>
+                                <option value="Telecaller">Telecaller</option>
+                                <option value="Salesman">Salesman</option>
+                                <option value="Serviceman">Serviceman</option>
+                                <option value="Finance">Finance</option>
+                                <option value="Spare Incharge">Spare Incharge</option>
+                                <option value="Owner">Owner</option>
+                            </select>
+                        </div>
                     </div>
+                    <button type="submit" class="btn primary-btn">Add Employee</button>
                 </form>
 
-                <div class="table-container" style="margin-bottom: 40px; margin-top: 15px;">
+                <div class="table-container" style="margin-top: 24px;">
                     <table id="users-table">
                         <thead>
                             <tr>
@@ -159,8 +322,12 @@
                 </div>
             </div>
 
-            <div class="content" id="owner-finance-records-tab" style="display: none;">
-                <h2>Master Data View (Finance)</h2>
+            <!-- Finance / Master Data Tab -->
+            <div class="content owner-tab-content" id="owner-finance-records-tab" style="display: none;">
+                <div class="page-head">
+                    <h2>Finance &amp; Field Records</h2>
+                    <p>Review visits, leads, and finance entries across the dealership.</p>
+                </div>
                 <div class="table-container">
                     <table id="master-data-table">
                         <thead>
@@ -174,14 +341,25 @@
                     </table>
                 </div>
             </div>
-            
-            <div class="content" id="owner-salesman-data-tab" style="display: none;">
-                <h2>Salesman Data Logs</h2>
-                <p>No Salesman data view configured yet.</p>
+
+            <!-- Salesman Data Tab -->
+            <div class="content owner-tab-content" id="owner-salesman-data-tab" style="display: none;">
+                <div class="page-head">
+                    <h2>Salesman Data Logs</h2>
+                    <p>Field visit tracking and conversion metrics.</p>
+                </div>
+                <div class="empty-state-card">
+                    <h3>Coming Soon</h3>
+                    <p>Dedicated salesman visit views are being prepared. In the meantime, check <strong>Master Accounts</strong> or <strong>Finance &amp; Field Records</strong> for visit activity.</p>
+                </div>
             </div>
 
-            <div class="content" id="owner-spare-logs-tab" style="display: none;">
-                <h2>Spare Parts Records</h2>
+            <!-- Spare Incharge Logs Tab -->
+            <div class="content owner-tab-content" id="owner-spare-logs-tab" style="display: none;">
+                <div class="page-head">
+                    <h2>Spare Parts Records</h2>
+                    <p>Orders, countersales, and inter-branch stock transfers.</p>
+                </div>
                 <div class="table-container">
                     <table id="owner-spares-table">
                         <thead>
@@ -197,11 +375,12 @@
                 </div>
             </div>
 
+            <!-- Master Accounts Analytics Dashboard Tab -->
             <div class="content owner-tab-content analytics-dashboard-wrap" id="owner-master-accounts-tab" style="display: none;">
                 <div class="analytics-header">
                     <div>
-                        <h2 class="analytics-main-title">Master Accounts — Business Analytics</h2>
-                        <p class="analytics-subtitle" id="analytics-last-updated">Live metrics synced directly from Supabase</p>
+                        <h2 class="analytics-main-title">Master Accounts</h2>
+                        <p class="analytics-subtitle" id="analytics-last-updated">Live business analytics synced from Supabase</p>
                     </div>
                     <div class="analytics-controls">
                         <div class="analytics-source-toggle" role="group" aria-label="Data Source">
@@ -255,11 +434,11 @@
                                 <defs>
                                     <linearGradient id="gaugeTrackGrad" x1="0%" y1="0%" x2="100%" y2="0%">
                                         <stop offset="0%" stop-color="#e53935"/>
-                                        <stop offset="50%" stop-color="#fbc02d"/>
-                                        <stop offset="100%" stop-color="#1f9d6b"/>
+                                        <stop offset="50%" stop-color="#f59e0b"/>
+                                        <stop offset="100%" stop-color="#10b981"/>
                                     </linearGradient>
                                 </defs>
-                                <circle cx="110" cy="108" r="76" fill="none" stroke="#e9ecef" stroke-width="20" stroke-dasharray="238.76 477.52" stroke-linecap="round" transform="rotate(180 110 108)"/>
+                                <circle cx="110" cy="108" r="76" fill="none" stroke="var(--border-color)" stroke-width="20" stroke-dasharray="238.76 477.52" stroke-linecap="round" transform="rotate(180 110 108)"/>
                                 <circle cx="110" cy="108" r="76" fill="none" stroke="url(#gaugeTrackGrad)" stroke-width="18" stroke-dasharray="238.76 477.52" transform="rotate(180 110 108)"/>
                                 <line x1="110" y1="108" x2="110" y2="42" stroke="#1e293b" stroke-width="4" stroke-linecap="round" id="analytics-gauge-needle" style="transform-origin: 110px 108px; transform: rotate(-90deg); transition: transform 0.6s ease;"/>
                                 <circle cx="110" cy="108" r="8" fill="#1e293b" id="analytics-gauge-hub"/>
@@ -342,7 +521,7 @@
                     </div>
                 </div>
 
-                <!-- Row 3: Two Ranked Breakdown Tables with Colored Pill Bars -->
+                <!-- Row 3: Two Ranked Breakdown Tables -->
                 <div class="analytics-row analytics-row-tables">
                     <div class="analytics-card">
                         <div class="analytics-card-title">Team &amp; Employee Activity</div>
@@ -376,35 +555,49 @@
                     </div>
                 </div>
 
-                <p class="analytics-footer-note">All charts and tables are generated live from Supabase tables: <code>users</code>, <code>tasks</code>, <code>leads</code>, <code>visits</code>, <code>finances</code>, <code>spare_orders</code>, <code>spare_countersales</code>, and <code>spare_branch_transfers</code>.</p>
+                <p class="analytics-footer-note">Live metrics sourced from Supabase tables: <code>users</code>, <code>tasks</code>, <code>leads</code>, <code>visits</code>, <code>finances</code>, <code>spare_orders</code>, <code>spare_countersales</code>, and <code>spare_branch_transfers</code>.</p>
             </div>
         </div>
 
         <!-- MANAGER DASHBOARD -->
         <div id="manager-dashboard" class="screen">
             <nav class="navbar">
-                <div style="display: flex; align-items: center; gap: 15px;">
-                    <button class="hamburger-btn">☰</button>
-                    <div class="nav-brand">Manager Planner</div>
+                <div class="nav-left">
+                    <button class="hamburger-btn" aria-label="Open menu">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+                    </button>
+                    <div class="nav-brand-group">
+                        <span class="nav-brand notranslate">MODEL <span class="nav-brand-dark">AUTOMOBILES</span></span>
+                        <span class="nav-role-badge">Manager</span>
+                    </div>
                 </div>
-                <button class="btn-logout" onclick="logout()">Log Out</button>
+                <div class="nav-right">
+                    <button type="button" class="icon-pill-btn nav-theme-mirror" aria-label="Toggle theme">
+                        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    </button>
+                    <button class="btn-logout" onclick="logout()"><span>Log Out</span></button>
+                </div>
             </nav>
             <div class="content">
-                <h2>Assign Daily Tasks</h2>
-                <form id="assign-task-form">
-                    <div class="form-group">
-                        <label for="task-type">Task Type</label>
-                        <select id="task-type" required>
-                            <option value="">-- Select Type --</option>
-                            <option value="Sales">Sales (Village Visit)</option>
-                            <option value="Service">Service (Tractor Repair)</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="task-assignee">Assign To</label>
-                        <select id="task-assignee" required>
-                            <!-- Populated based on task type -->
-                        </select>
+                <div class="page-head">
+                    <h2>Assign Daily Tasks</h2>
+                    <p>Dispatch village sales visits and tractor service assignments.</p>
+                </div>
+                <form id="assign-task-form" class="ui-form-card">
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="task-type">Task Type</label>
+                            <select id="task-type" required>
+                                <option value="">-- Select Type --</option>
+                                <option value="Sales">Sales (Village Visit)</option>
+                                <option value="Service">Service (Tractor Repair)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="task-assignee">Assign To</label>
+                            <select id="task-assignee" required></select>
+                        </div>
                     </div>
                     <div class="form-group">
                         <label for="task-details">Details (Village / Customer Info)</label>
@@ -413,7 +606,9 @@
                     <button type="submit" class="btn submit-btn">Assign Task</button>
                 </form>
 
-                <h2 style="margin-top: 40px;">Active Tasks</h2>
+                <div class="page-head" style="margin-top: 36px;">
+                    <h2>Active Tasks</h2>
+                </div>
                 <div class="table-container">
                     <table id="active-tasks-table">
                         <thead>
@@ -428,33 +623,49 @@
         <!-- TELECALLER DASHBOARD -->
         <div id="telecaller-dashboard" class="screen">
             <nav class="navbar">
-                <div style="display: flex; align-items: center; gap: 15px;">
-                    <button class="hamburger-btn">☰</button>
-                    <div class="nav-brand">Telecaller Dashboard</div>
+                <div class="nav-left">
+                    <button class="hamburger-btn" aria-label="Open menu">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+                    </button>
+                    <div class="nav-brand-group">
+                        <span class="nav-brand notranslate">MODEL <span class="nav-brand-dark">AUTOMOBILES</span></span>
+                        <span class="nav-role-badge">Telecaller</span>
+                    </div>
                 </div>
-                <button class="btn-logout" onclick="logout()">Log Out</button>
+                <div class="nav-right">
+                    <button type="button" class="icon-pill-btn nav-theme-mirror" aria-label="Toggle theme">
+                        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    </button>
+                    <button class="btn-logout" onclick="logout()"><span>Log Out</span></button>
+                </div>
             </nav>
             <div class="content">
-                <h2>Log a Call</h2>
-                <form id="log-lead-form">
-                    <div class="form-group">
-                        <label for="lead-type">Call Segment</label>
-                        <select id="lead-type" required>
-                            <option value="Sales">Sales</option>
-                            <option value="Service">Service</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="lead-customer">Customer Name</label>
-                        <input type="text" id="lead-customer" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="lead-mobile">Mobile Number</label>
-                        <input type="tel" id="lead-mobile" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="lead-village">Village</label>
-                        <input type="text" id="lead-village" required>
+                <div class="page-head">
+                    <h2>Log a Call</h2>
+                    <p>Capture sales or service leads with automatic reminder scheduling.</p>
+                </div>
+                <form id="log-lead-form" class="ui-form-card">
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="lead-type">Call Segment</label>
+                            <select id="lead-type" required>
+                                <option value="Sales">Sales</option>
+                                <option value="Service">Service</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="lead-customer">Customer Name</label>
+                            <input type="text" id="lead-customer" placeholder="Customer full name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="lead-mobile">Mobile Number</label>
+                            <input type="tel" id="lead-mobile" placeholder="10-digit mobile" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="lead-village">Village</label>
+                            <input type="text" id="lead-village" placeholder="Village / Town" required>
+                        </div>
                     </div>
                     <div class="form-group">
                         <label id="lead-date-label" for="lead-date">Expected Buying Date</label>
@@ -463,7 +674,9 @@
                     <button type="submit" class="btn submit-btn">Save Lead</button>
                 </form>
 
-                <h2 style="margin-top: 40px;">My Call History</h2>
+                <div class="page-head" style="margin-top: 36px;">
+                    <h2>My Call History</h2>
+                </div>
                 <div class="table-container">
                     <table id="telecaller-history-table">
                         <thead>
@@ -478,46 +691,62 @@
         <!-- SALESMAN DASHBOARD -->
         <div id="salesman-dashboard" class="screen">
             <nav class="navbar">
-                <div style="display: flex; align-items: center; gap: 15px;">
-                    <button class="hamburger-btn">☰</button>
-                    <div class="nav-brand">Salesman View</div>
+                <div class="nav-left">
+                    <button class="hamburger-btn" aria-label="Open menu">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+                    </button>
+                    <div class="nav-brand-group">
+                        <span class="nav-brand notranslate">MODEL <span class="nav-brand-dark">AUTOMOBILES</span></span>
+                        <span class="nav-role-badge">Salesman</span>
+                    </div>
                 </div>
-                <button class="btn-logout" onclick="logout()">Log Out</button>
+                <div class="nav-right">
+                    <button type="button" class="icon-pill-btn nav-theme-mirror" aria-label="Toggle theme">
+                        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    </button>
+                    <button class="btn-logout" onclick="logout()"><span>Log Out</span></button>
+                </div>
             </nav>
             <div class="content">
                 <div class="dashboard-stats">
                     <div class="stat-card">
                         <h3>My Tasks Today</h3>
-                        <div id="salesman-tasks-list" style="text-align:left; font-size: 0.9rem; margin-top: 10px;"></div>
+                        <div id="salesman-tasks-list" class="feed-list"></div>
                     </div>
                     <div class="stat-card highlight">
                         <h3>Interested Sales Leads</h3>
-                        <div id="salesman-leads-list" style="text-align:left; font-size: 0.9rem; margin-top: 10px;"></div>
+                        <div id="salesman-leads-list" class="feed-list"></div>
                     </div>
                 </div>
 
-                <h2>Log My Visit</h2>
-                <form id="salesman-visit-form">
-                    <div class="form-group">
-                        <label for="visit-village">Village</label>
-                        <input type="text" id="visit-village" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="visit-customer">Customer Name</label>
-                        <input type="text" id="visit-customer" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="visit-mobile">Customer Mobile</label>
-                        <input type="tel" id="visit-mobile" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Did you convince them?</label>
-                        <select id="visit-convinced" required>
-                            <option value="">-- Select --</option>
-                            <option value="Yes">Yes</option>
-                            <option value="No">No</option>
-                            <option value="Not Interested">Not Interested</option>
-                        </select>
+                <div class="page-head">
+                    <h2>Log My Visit</h2>
+                    <p>Record field visits and track customer interest.</p>
+                </div>
+                <form id="salesman-visit-form" class="ui-form-card">
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="visit-village">Village</label>
+                            <input type="text" id="visit-village" placeholder="Village name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="visit-customer">Customer Name</label>
+                            <input type="text" id="visit-customer" placeholder="Customer name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="visit-mobile">Customer Mobile</label>
+                            <input type="tel" id="visit-mobile" placeholder="10-digit mobile" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="visit-convinced">Did you convince them?</label>
+                            <select id="visit-convinced" required>
+                                <option value="">-- Select --</option>
+                                <option value="Yes">Yes</option>
+                                <option value="No">No</option>
+                                <option value="Not Interested">Not Interested</option>
+                            </select>
+                        </div>
                     </div>
                     <div class="form-group">
                         <label for="visit-photo">Photo Proof (Optional)</label>
@@ -531,25 +760,37 @@
         <!-- SERVICEMAN DASHBOARD -->
         <div id="serviceman-dashboard" class="screen">
             <nav class="navbar">
-                <div style="display: flex; align-items: center; gap: 15px;">
-                    <button class="hamburger-btn">☰</button>
-                    <div class="nav-brand">Serviceman View</div>
+                <div class="nav-left">
+                    <button class="hamburger-btn" aria-label="Open menu">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+                    </button>
+                    <div class="nav-brand-group">
+                        <span class="nav-brand notranslate">MODEL <span class="nav-brand-dark">AUTOMOBILES</span></span>
+                        <span class="nav-role-badge">Serviceman</span>
+                    </div>
                 </div>
-                <button class="btn-logout" onclick="logout()">Log Out</button>
+                <div class="nav-right">
+                    <button type="button" class="icon-pill-btn nav-theme-mirror" aria-label="Toggle theme">
+                        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    </button>
+                    <button class="btn-logout" onclick="logout()"><span>Log Out</span></button>
+                </div>
             </nav>
             <div class="content">
-                 <div class="dashboard-stats">
+                <div class="page-head">
+                    <h2>Service Queue</h2>
+                    <p>Review assigned repairs and upcoming service leads.</p>
+                </div>
+                <div class="dashboard-stats">
                     <div class="stat-card">
                         <h3>My Service Tasks</h3>
-                        <div id="serviceman-tasks-list" style="text-align:left; font-size: 0.9rem; margin-top: 10px;"></div>
+                        <div id="serviceman-tasks-list" class="feed-list"></div>
                     </div>
                     <div class="stat-card highlight">
                         <h3>Service Leads (From Telecallers)</h3>
-                        <div id="serviceman-leads-list" style="text-align:left; font-size: 0.9rem; margin-top: 10px;"></div>
+                        <div id="serviceman-leads-list" class="feed-list"></div>
                     </div>
-                </div>
-                <div style="text-align: center; color: var(--text-light); margin-top: 40px;">
-                    <p>Review your tasks and leads above to know who to approach today.</p>
                 </div>
             </div>
         </div>
@@ -557,69 +798,85 @@
         <!-- FINANCE DASHBOARD -->
         <div id="finance-dashboard" class="screen">
             <nav class="navbar">
-                <div style="display: flex; align-items: center; gap: 15px;">
-                    <button class="hamburger-btn">☰</button>
-                    <div class="nav-brand">Finance Department</div>
+                <div class="nav-left">
+                    <button class="hamburger-btn" aria-label="Open menu">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+                    </button>
+                    <div class="nav-brand-group">
+                        <span class="nav-brand notranslate">MODEL <span class="nav-brand-dark">AUTOMOBILES</span></span>
+                        <span class="nav-role-badge">Finance</span>
+                    </div>
                 </div>
-                <button class="btn-logout" onclick="logout()">Log Out</button>
+                <div class="nav-right">
+                    <button type="button" class="icon-pill-btn nav-theme-mirror" aria-label="Toggle theme">
+                        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    </button>
+                    <button class="btn-logout" onclick="logout()"><span>Log Out</span></button>
+                </div>
             </nav>
             <div class="content">
-                <h2>New Finance Record</h2>
-                <form id="finance-entry-form">
-                    <div class="form-group">
-                        <label for="fin-name">Financer Name</label>
-                        <select id="fin-name" required>
-                            <option value="">-- Select --</option>
-                            <option value="Mahindra">Mahindra</option>
-                            <option value="Sundaram">Sundaram</option>
-                            <option value="Chola">Chola</option>
-                            <option value="Indus">Indus</option>
-                            <option value="Shriram">Shriram</option>
-                            <option value="Kotak">Kotak</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="fin-amount">Finance Amount</label>
-                        <input type="number" id="fin-amount" placeholder="e.g. 410000" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="fin-reg-yn">Registration Y/N</label>
-                        <select id="fin-reg-yn" required>
-                            <option value="">-- Select --</option>
-                            <option value="Y">Yes (Y)</option>
-                            <option value="N">No (N)</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="fin-date">Date of Registration</label>
-                        <input type="date" id="fin-date" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="fin-reg-no">Registration Number Plate</label>
-                        <input type="text" id="fin-reg-no" placeholder="e.g. MH-35-AB-1234 (Or 'N')">
-                    </div>
-                    <div class="form-group">
-                        <label for="fin-type">Fresh/Exchange</label>
-                        <select id="fin-type" required>
-                            <option value="">-- Select --</option>
-                            <option value="Fresh">Fresh (Y)</option>
-                            <option value="Exchange">Exchange (N)</option>
-                        </select>
+                <div class="page-head">
+                    <h2>New Finance Record</h2>
+                    <p>Track financer deals, registration status, and fresh/exchange deliveries.</p>
+                </div>
+                <form id="finance-entry-form" class="ui-form-card">
+                    <div class="form-grid-3">
+                        <div class="form-group">
+                            <label for="fin-name">Financer Name</label>
+                            <select id="fin-name" required>
+                                <option value="">-- Select --</option>
+                                <option value="Mahindra">Mahindra</option>
+                                <option value="Sundaram">Sundaram</option>
+                                <option value="Chola">Chola</option>
+                                <option value="Indus">Indus</option>
+                                <option value="Shriram">Shriram</option>
+                                <option value="Kotak">Kotak</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="fin-amount">Finance Amount</label>
+                            <input type="number" id="fin-amount" placeholder="e.g. 410000" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="fin-reg-yn">Registration Y/N</label>
+                            <select id="fin-reg-yn" required>
+                                <option value="">-- Select --</option>
+                                <option value="Y">Yes (Y)</option>
+                                <option value="N">No (N)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="fin-date">Date of Registration</label>
+                            <input type="date" id="fin-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="fin-reg-no">Registration Number Plate</label>
+                            <input type="text" id="fin-reg-no" placeholder="e.g. MH-35-AB-1234">
+                        </div>
+                        <div class="form-group">
+                            <label for="fin-type">Fresh / Exchange</label>
+                            <select id="fin-type" required>
+                                <option value="">-- Select --</option>
+                                <option value="Fresh">Fresh (Y)</option>
+                                <option value="Exchange">Exchange (N)</option>
+                            </select>
+                        </div>
                     </div>
                     <button type="submit" class="btn submit-btn">Save Record</button>
                 </form>
 
-                <h2 style="margin-top: 40px;">Finance Records</h2>
-                <div class="filters-container" style="justify-content: flex-start;">
+                <div class="page-head" style="margin-top: 36px;">
+                    <h2>Finance Records</h2>
+                </div>
+                <div class="filters-container">
                     <div class="filter-group" style="flex: 2;">
                         <label for="fin-search">Search by Registration Number</label>
-                        <input type="text" id="fin-search" placeholder="Enter Registration No..." style="padding: 10px; border-radius: 6px; border: 1px solid var(--border-color); width: 100%;">
+                        <input type="text" id="fin-search" placeholder="Enter Registration No...">
                     </div>
-                    <div class="filter-group" style="justify-content: flex-end;">
-                        <button id="btn-search-finance" class="btn secondary-btn" style="padding: 10px 15px;">Search</button>
-                    </div>
+                    <button id="btn-search-finance" type="button" class="btn secondary-btn">Search</button>
                 </div>
-                
+
                 <div class="table-container">
                     <table id="finance-table">
                         <thead>
@@ -643,52 +900,84 @@
         <!-- SPARE INCHARGE DASHBOARD -->
         <div id="spare-incharge-dashboard" class="screen">
             <nav class="navbar">
-                <div style="display: flex; align-items: center; gap: 15px;">
-                    <button class="hamburger-btn">☰</button>
-                    <div class="nav-brand">Spare Parts Hub</div>
+                <div class="nav-left">
+                    <button class="hamburger-btn" aria-label="Open menu">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+                    </button>
+                    <div class="nav-brand-group">
+                        <span class="nav-brand notranslate">MODEL <span class="nav-brand-dark">AUTOMOBILES</span></span>
+                        <span class="nav-role-badge">Spare Parts</span>
+                    </div>
                 </div>
-                <button class="btn-logout" onclick="logout()">Log Out</button>
+                <div class="nav-right">
+                    <button type="button" class="icon-pill-btn nav-theme-mirror" aria-label="Toggle theme">
+                        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    </button>
+                    <button class="btn-logout" onclick="logout()"><span>Log Out</span></button>
+                </div>
             </nav>
             <div class="content">
-                <div class="dashboard-stats" style="flex-direction: column; gap: 20px;">
-                    <!-- Add Order Form -->
-                    <div class="stat-card" style="text-align: left;">
-                        <h3 style="color: var(--primary-red); margin-bottom: 15px;">Add New Order</h3>
-                        <form id="spare-order-form" style="display: flex; flex-direction: column; gap: 15px;">
-                            <input type="number" id="spare-order-amount" placeholder="Amount Ordered (₹)" required style="width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
-                            <button type="submit" class="btn primary-btn" style="padding: 12px; width: 100%;">Log Order</button>
+                <div class="page-head">
+                    <h2>Spare Parts Hub</h2>
+                    <p>Log orders, daily countersales, and branch billing transfers.</p>
+                </div>
+                <div class="spare-forms-grid">
+                    <div class="ui-form-card">
+                        <h3 class="card-section-title">Add New Order</h3>
+                        <form id="spare-order-form" class="plain-form">
+                            <div class="form-group">
+                                <label for="spare-order-amount">Amount Ordered (₹)</label>
+                                <input type="number" id="spare-order-amount" placeholder="e.g. 200000" required>
+                            </div>
+                            <button type="submit" class="btn primary-btn" style="width: 100%;">Log Order</button>
                         </form>
                     </div>
 
-                    <!-- Add Countersale Form -->
-                    <div class="stat-card" style="text-align: left;">
-                        <h3 style="color: var(--primary-red); margin-bottom: 15px;">Log Countersale</h3>
-                        <form id="spare-countersale-form" style="display: flex; flex-direction: column; gap: 15px;">
-                            <input type="number" id="spare-cs-amount" placeholder="Sale Amount (₹)" required style="width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
-                            <input type="date" id="spare-cs-date" required style="width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
-                            <button type="submit" class="btn primary-btn" style="padding: 12px; width: 100%;">Save Sale</button>
+                    <div class="ui-form-card">
+                        <h3 class="card-section-title">Log Countersale</h3>
+                        <form id="spare-countersale-form" class="plain-form">
+                            <div class="form-group">
+                                <label for="spare-cs-amount">Sale Amount (₹)</label>
+                                <input type="number" id="spare-cs-amount" placeholder="e.g. 50000" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="spare-cs-date">Sale Date</label>
+                                <input type="date" id="spare-cs-date" required>
+                            </div>
+                            <button type="submit" class="btn primary-btn" style="width: 100%;">Save Sale</button>
                         </form>
                     </div>
 
-                    <!-- Sent to Branch Form -->
-                    <div class="stat-card" style="text-align: left;">
-                        <h3 style="color: var(--primary-red); margin-bottom: 15px;">Branch Transfer & Billing</h3>
-                        <form id="spare-transfer-form" style="display: flex; flex-direction: column; gap: 15px;">
-                            <select id="spare-transfer-branch" required style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; background: white;">
-                                <option value="" disabled selected>Select Branch Name</option>
-                                <option value="Deori">Deori</option>
-                                <option value="Saundad">Saundad</option>
-                                <option value="Arjuni Moregaon">Arjuni Moregaon</option>
-                                <option value="Amgaon">Amgaon</option>
-                            </select>
-                            <input type="number" id="spare-transfer-sent" placeholder="Amount of Parts Sent (₹)" required style="width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
-                            <input type="number" id="spare-transfer-billed" placeholder="Total Month Bill (₹)" required style="width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
-                            <button type="submit" class="btn primary-btn" style="padding: 12px; width: 100%;">Record Transfer</button>
+                    <div class="ui-form-card">
+                        <h3 class="card-section-title">Branch Transfer &amp; Billing</h3>
+                        <form id="spare-transfer-form" class="plain-form">
+                            <div class="form-group">
+                                <label for="spare-transfer-branch">Branch Name</label>
+                                <select id="spare-transfer-branch" required>
+                                    <option value="" disabled selected>Select Branch</option>
+                                    <option value="Deori">Deori</option>
+                                    <option value="Saundad">Saundad</option>
+                                    <option value="Arjuni Moregaon">Arjuni Moregaon</option>
+                                    <option value="Amgaon">Amgaon</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="spare-transfer-sent">Parts Sent (₹)</label>
+                                <input type="number" id="spare-transfer-sent" placeholder="Amount sent" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="spare-transfer-billed">Total Month Bill (₹)</label>
+                                <input type="number" id="spare-transfer-billed" placeholder="Month bill" required>
+                            </div>
+                            <button type="submit" class="btn primary-btn" style="width: 100%;">Record Transfer</button>
                         </form>
                     </div>
                 </div>
 
-                <h2 style="margin-top: 40px;">My Recent Logs</h2>
+                <div class="page-head" style="margin-top: 36px;">
+                    <h2>My Recent Logs</h2>
+                </div>
                 <div class="table-container">
                     <table id="spare-history-table">
                         <thead>
@@ -706,12 +995,12 @@
 
     </div>
 
-    <!-- Edit Modal (For Owner) -->
-    <div id="edit-modal" class="sidebar-overlay" style="display: none; align-items: center; justify-content: center;">
-        <div style="background: white; padding: 20px; border-radius: 12px; max-width: 500px; width: 100%; max-height: 90vh; overflow-y: auto;">
+    <!-- Edit Modal (For Owner Raw JSON) -->
+    <div id="edit-modal" class="sidebar-overlay modal-backdrop" style="display: none;">
+        <div class="modal-card">
             <h3>Edit Entry (Raw JSON)</h3>
-            <textarea id="edit-data-textarea" rows="6" style="width: 100%; margin-top: 10px; padding: 10px; font-family: monospace;"></textarea>
-            <div style="display: flex; gap: 10px; margin-top: 15px;">
+            <textarea id="edit-data-textarea" rows="6" class="modal-textarea"></textarea>
+            <div class="modal-actions">
                 <button id="save-edit-btn" class="btn primary-btn" style="flex:1;">Save</button>
                 <button id="cancel-edit-btn" class="btn secondary-btn" style="flex:1;">Cancel</button>
             </div>
@@ -719,13 +1008,13 @@
     </div>
 
     <!-- Finance Edit Modal -->
-    <div id="finance-edit-modal" class="sidebar-overlay" style="display: none; align-items: center; justify-content: center;">
-        <div style="background: white; padding: 30px; border-radius: 12px; max-width: 500px; width: 100%; max-height: 90vh; overflow-y: auto;">
+    <div id="finance-edit-modal" class="sidebar-overlay modal-backdrop" style="display: none;">
+        <div class="modal-card">
             <h3>Edit Finance Record</h3>
-            <form id="finance-edit-form">
+            <form id="finance-edit-form" class="plain-form">
                 <input type="hidden" id="edit-fin-id">
                 <div class="form-group">
-                    <label>Financer Name</label>
+                    <label for="edit-fin-name">Financer Name</label>
                     <select id="edit-fin-name" required>
                         <option value="Mahindra">Mahindra</option>
                         <option value="Sundaram">Sundaram</option>
@@ -736,32 +1025,32 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>Finance Amount</label>
+                    <label for="edit-fin-amount">Finance Amount</label>
                     <input type="number" id="edit-fin-amount" required>
                 </div>
                 <div class="form-group">
-                    <label>Registration Y/N</label>
+                    <label for="edit-fin-reg-yn">Registration Y/N</label>
                     <select id="edit-fin-reg-yn" required>
                         <option value="Y">Yes (Y)</option>
                         <option value="N">No (N)</option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>Date of Registration</label>
+                    <label for="edit-fin-date">Date of Registration</label>
                     <input type="date" id="edit-fin-date" required>
                 </div>
                 <div class="form-group">
-                    <label>Registration Number Plate</label>
+                    <label for="edit-fin-reg-no">Registration Number Plate</label>
                     <input type="text" id="edit-fin-reg-no">
                 </div>
                 <div class="form-group">
-                    <label>Fresh/Exchange</label>
+                    <label for="edit-fin-type">Fresh/Exchange</label>
                     <select id="edit-fin-type" required>
                         <option value="Fresh">Fresh (Y)</option>
                         <option value="Exchange">Exchange (N)</option>
                     </select>
                 </div>
-                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                <div class="modal-actions">
                     <button type="submit" class="btn primary-btn" style="flex:1;">Save Updates</button>
                     <button type="button" id="cancel-finance-edit-btn" class="btn secondary-btn" style="flex:1;">Cancel</button>
                 </div>
@@ -770,25 +1059,25 @@
     </div>
 
     <!-- User Edit Modal -->
-    <div id="user-edit-modal" class="sidebar-overlay" style="display: none; align-items: center; justify-content: center;">
-        <div style="background: white; padding: 30px; border-radius: 12px; max-width: 400px; width: 100%;">
+    <div id="user-edit-modal" class="sidebar-overlay modal-backdrop" style="display: none;">
+        <div class="modal-card modal-card-sm">
             <h3>Edit Employee</h3>
-            <form id="user-edit-form">
+            <form id="user-edit-form" class="plain-form">
                 <input type="hidden" id="edit-user-id">
                 <div class="form-group">
-                    <label>Name</label>
+                    <label for="edit-user-name">Name</label>
                     <input type="text" id="edit-user-name" required>
                 </div>
                 <div class="form-group">
-                    <label>Phone Number</label>
+                    <label for="edit-user-phone">Phone Number</label>
                     <input type="tel" id="edit-user-phone" required>
                 </div>
                 <div class="form-group">
-                    <label>Password</label>
+                    <label for="edit-user-password">Password</label>
                     <input type="text" id="edit-user-password" required>
                 </div>
                 <div class="form-group">
-                    <label>Role</label>
+                    <label for="edit-user-role">Role</label>
                     <select id="edit-user-role" required>
                         <option value="Manager">Manager</option>
                         <option value="Telecaller">Telecaller</option>
@@ -799,31 +1088,33 @@
                         <option value="Owner">Owner</option>
                     </select>
                 </div>
-                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                <div class="modal-actions">
                     <button type="submit" class="btn primary-btn" style="flex:1;">Save Updates</button>
                     <button type="button" id="cancel-user-edit-btn" class="btn secondary-btn" style="flex:1;">Cancel</button>
                 </div>
             </form>
         </div>
     </div>
-    </div>
 
-    <!-- Tractor Details Modal -->
-    <div id="tractor-modal" class="sidebar-overlay" style="display: flex; align-items: center; justify-content: center; z-index: 2000;">
-        <div class="modal-content" style="background: var(--card-bg); padding: 30px; border-radius: 20px; width: 90%; max-width: 400px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); position: relative;">
-            <button class="close-modal-btn" onclick="closeTractorModal()" style="position: absolute; top: 15px; right: 20px; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-dark);">×</button>
-            <h2 id="modal-tractor-name" class="modal-title" style="color: var(--primary-red); margin-bottom: 20px;">Tractor Name</h2>
-            <div class="tractor-specs" style="text-align: left; font-size: 0.95rem;">
-                <div class="spec-row" style="margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color);"><strong>HP Category:</strong> <span id="modal-hp" style="float: right;"></span></div>
-                <div class="spec-row" style="margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color);"><strong>Engine Capacity:</strong> <span id="modal-cc" style="float: right;"></span></div>
-                <div class="spec-row" style="margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color);"><strong>Cylinders:</strong> <span id="modal-cylinders" style="float: right;"></span></div>
-                <div class="spec-row" style="margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color);"><strong>Engine Rated RPM:</strong> <span id="modal-rpm" style="float: right;"></span></div>
-                <div class="spec-row" style="margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color);"><strong>Lifting Capacity:</strong> <span id="modal-lifting" style="float: right;"></span></div>
-                <div class="spec-row"><strong>Weight:</strong> <span id="modal-weight" style="float: right;"></span></div>
+    <!-- Tractor Spec Sheet Modal -->
+    <div id="tractor-modal" class="sidebar-overlay modal-backdrop" style="display: none;">
+        <div class="modal-card modal-card-tractor">
+            <button class="close-modal-btn" onclick="closeTractorModal()" aria-label="Close modal">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+            <span class="tractor-modal-badge" id="modal-hp-badge">SPECIFICATIONS</span>
+            <h2 id="modal-tractor-name" class="tractor-modal-title">Tractor Name</h2>
+            <div class="tractor-specs-grid">
+                <div class="spec-tile"><span class="spec-label">HP Category</span><span class="spec-val" id="modal-hp"></span></div>
+                <div class="spec-tile"><span class="spec-label">Engine Capacity</span><span class="spec-val" id="modal-cc"></span></div>
+                <div class="spec-tile"><span class="spec-label">Cylinders</span><span class="spec-val" id="modal-cylinders"></span></div>
+                <div class="spec-tile"><span class="spec-label">Rated RPM</span><span class="spec-val" id="modal-rpm"></span></div>
+                <div class="spec-tile"><span class="spec-label">Lifting Capacity</span><span class="spec-val" id="modal-lifting"></span></div>
+                <div class="spec-tile"><span class="spec-label">Weight</span><span class="spec-val" id="modal-weight"></span></div>
             </div>
         </div>
     </div>
 
-    <script src="app.js?v=13"></script>
+    <script src="app.js?v=14"></script>
 </body>
 </html>
