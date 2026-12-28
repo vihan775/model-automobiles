@@ -537,7 +537,254 @@ function renderTractors() {
     });
 }
 
+const COMPETITOR_BY_HP = {
+    65: {
+        verdict: 'Swaraj 969 FE packs massive 2200 kgf lifting & 3478 cc torque in a simple, easy-to-service 3-cylinder layout compared to heavier 4-cylinder CRDe rivals.',
+        rivals: [
+            { brand: 'Mahindra', model: 'Novo 655 DI', hp: '65–68 HP', cc: '3822 cc', cyl: '4', lift: '2700 kgf',
+              pros: ['Highest lift (2700 kgf) & 4-cyl CRDe torque', '15F+15R shuttle gearbox with 3 drive modes'],
+              cons: ['More complex CRDe electronics to service', 'Higher purchase price & maintenance cost'] },
+            { brand: 'John Deere', model: '5405 GearPro', hp: '63 HP', cc: '2900 cc', cyl: '3', lift: '2000 kgf',
+              pros: ['Refined turbo PowerTech engine & comfort', 'Strong resale & smooth hydraulics'],
+              cons: ['Smaller 2900 cc displacement vs Swaraj', 'Lower 2000 kgf standard lift & costly spares'] },
+            { brand: 'Sonalika', model: 'Tiger DI 65', hp: '65 HP', cc: '4712 cc', cyl: '4', lift: '2200 kgf',
+              pros: ['Huge 4712 cc 4-cyl heavy-haulage torque', 'Equal 2200 kgf lifting capacity'],
+              cons: ['Higher fuel burn on light farm tasks', 'Heavy chassis reduces tight-turn agility'] }
+        ]
+    },
+    60: {
+        verdict: 'Swaraj 963 FE balances rugged 3478 cc pulling power, 2200 kgf lift, and lower 3-cylinder service cost against pricier 4-cylinder competitors.',
+        rivals: [
+            { brand: 'Mahindra', model: 'Novo 605 PP', hp: '60 HP', cc: '3023 cc', cyl: '4', lift: '2700 kgf',
+              pros: ['Strong 2700 kgf lift with smooth mBoost modes', '4-cylinder low-vibration operation'],
+              cons: ['Smaller 3023 cc displacement than Swaraj 963', 'Costlier spares & higher entry price'] },
+            { brand: 'John Deere', model: '5405 PowerTech', hp: '63 HP', cc: '2900 cc', cyl: '3', lift: '2000 kgf',
+              pros: ['Slightly higher 63 HP peak output', 'Premium operator station & GearPro speeds'],
+              cons: ['Lower 2000 kgf lift & smaller 2900 cc engine', 'Higher parts & service costs locally'] },
+            { brand: 'Sonalika', model: 'Worldtrac 60 DI', hp: '60 HP', cc: '3707 cc', cyl: '4', lift: '2500 kgf',
+              pros: ['Bigger 3707 cc 4-cyl engine & 2500 kgf lift', 'Proven heavy-implement pulling ability'],
+              cons: ['Higher diesel consumption under light load', 'Bulkier turning circle in smaller fields'] }
+        ]
+    },
+    55: {
+        verdict: 'Swaraj 855 FE delivers one of India’s most trusted 3478 cc, 3-cylinder engines — famed for low-RPM torque, easy local repairs, and strong resale.',
+        rivals: [
+            { brand: 'Mahindra', model: 'Arjun 605 DI-i', hp: '57 HP', cc: '3531 cc', cyl: '4', lift: '2200 kgf',
+              pros: ['Higher 2200 kgf lift & 15F+3R gear options', 'Smoother 4-cylinder refinement'],
+              cons: ['Higher price & 4-cyl maintenance cost', 'Slightly thirstier during steady haulage'] },
+            { brand: 'John Deere', model: '5310 PowerTech', hp: '55 HP', cc: '2900 cc', cyl: '3', lift: '2000 kgf',
+              pros: ['Strong 2000 kgf lift & smooth hydraulics', 'Great comfort & planetary gear axle'],
+              cons: ['Noticeably smaller 2900 cc displacement', 'Expensive spares & higher upfront cost'] },
+            { brand: 'Sonalika', model: 'DI 750 III Sikander', hp: '55 HP', cc: '3707 cc', cyl: '4', lift: '2000 kgf',
+              pros: ['Large 3707 cc 4-cyl HDM engine torque', '2000 kgf lift suited for heavy rotavators'],
+              cons: ['Heavier fuel use in light field tasks', 'Resale value lower than Swaraj in Gondia'] }
+        ]
+    },
+    50: {
+        verdict: 'Swaraj 744 XT / 744 FE 4WD stands out in the 50 HP class with big-bore displacement (up to 3478 cc) and up to 1700 kgf lift built for rotavators & haulage.',
+        rivals: [
+            { brand: 'Mahindra', model: 'Yuvo Tech+ 585', hp: '49.3 HP', cc: '2980 cc', cyl: '4', lift: '2000 kgf',
+              pros: ['Smooth 4-cyl engine & 2000 kgf lift', '12F+3R constant-mesh gearbox'],
+              cons: ['Slightly smaller 2980 cc displacement', 'Higher 4-cylinder servicing bills'] },
+            { brand: 'John Deere', model: '5210 GearPro', hp: '50 HP', cc: '2900 cc', cyl: '3', lift: '2000 kgf',
+              pros: ['2000 kgf lift & modern GearPro speeds', 'High operator comfort & turbo power'],
+              cons: ['Smaller 2900 cc engine vs Swaraj 744 XT', 'Costlier parts & service network outside hubs'] },
+            { brand: 'Sonalika', model: 'DI 745 III / DI 50', hp: '50 HP', cc: '3065 cc', cyl: '3', lift: '2000 kgf',
+              pros: ['Strong 2000 kgf lift & competitive pricing', 'Solid torque for trolley haulage'],
+              cons: ['Slightly lower resale vs Swaraj 744 series', 'Less refined clutch/braking feel'] }
+        ]
+    },
+    48: {
+        verdict: 'Swaraj 744 FE (48 HP) offers unmatched reliability, a proven 3136 cc 3-cylinder block, and strong rural mechanic support across Vidarbha.',
+        rivals: [
+            { brand: 'Mahindra', model: '575 DI XP Plus', hp: '47 HP', cc: '2979 cc', cyl: '4', lift: '1500 kgf',
+              pros: ['4-cylinder smoothness & crisp fuel economy', 'Strong Mahindra dealer coverage'],
+              cons: ['Smaller 2979 cc vs Swaraj’s 3136 cc block', '1500 kgf lift matches but doesn’t beat Swaraj'] },
+            { brand: 'John Deere', model: '5050D', hp: '50 HP', cc: '2900 cc', cyl: '3', lift: '1600 kgf',
+              pros: ['Slightly higher 50 HP rating & 1600 kgf lift', 'Clean oil-immersed braking feel'],
+              cons: ['Smaller 2900 cc displacement', 'Higher purchase & genuine parts cost'] },
+            { brand: 'Sonalika', model: 'DI 47 RX Sikander', hp: '47–50 HP', cc: '3065 cc', cyl: '3', lift: '1800 kgf',
+              pros: ['Higher 1800 kgf lifting capacity', 'Good value for heavy implement use'],
+              cons: ['Lower resale demand than Swaraj 744 FE', 'Slightly higher vibration at rated RPM'] }
+        ]
+    },
+    45: {
+        verdict: 'Swaraj’s 45 HP trio (742 XT, 843 XT, 843 XM) offers unbeatable versatility — up to 3136 cc displacement and 1700 kgf lift on the 742 XT.',
+        rivals: [
+            { brand: 'Mahindra', model: '575 DI', hp: '45 HP', cc: '2979 cc', cyl: '4', lift: '1500 kgf',
+              pros: ['Smooth 4-cyl engine & good mileage', 'Very popular brand with wide resale'],
+              cons: ['1500 kgf lift trails Swaraj 742 XT (1700 kgf)', 'Higher 4-cylinder overhaul costs'] },
+            { brand: 'John Deere', model: '5045D', hp: '45 HP', cc: '2900 cc', cyl: '3', lift: '1600 kgf',
+              pros: ['Reliable 2900 cc PowerTech feel & 1600 kgf lift', 'Comfortable seating & low maintenance'],
+              cons: ['Costs more upfront than Swaraj 45 HP models', 'Spare parts pricier in smaller towns'] },
+            { brand: 'Sonalika', model: 'DI 42 / DLX', hp: '45 HP', cc: '2893 cc', cyl: '3', lift: '1800 kgf',
+              pros: ['1800 kgf strong lift & HDM torque', 'Aggressive pricing & multi-speed options'],
+              cons: ['Slightly smaller 2893 cc engine block', 'Resale lower than Swaraj 742/843 series'] }
+        ]
+    },
+    40: {
+        verdict: 'Swaraj 735 FE & 735 XT are Gondia’s workhorse legends — rugged 2734 cc engines with unmatched uptime, low upkeep, and top resale value.',
+        rivals: [
+            { brand: 'Mahindra', model: '415 DI XP Plus', hp: '42 HP', cc: '2730 cc', cyl: '4', lift: '1500 kgf',
+              pros: ['Higher 42 HP, 4 cylinders & 1500 kgf lift', 'Smooth power delivery on road haulage'],
+              cons: ['Slightly higher maintenance (4-cyl)', 'Costs more than standard 735 FE'] },
+            { brand: 'John Deere', model: '5105', hp: '40 HP', cc: '2900 cc', cyl: '3', lift: '1600 kgf',
+              pros: ['Bigger 2900 cc engine & 1600 kgf lift', 'Modern styling & smooth steering'],
+              cons: ['Higher purchase & spare-parts cost', 'Smaller rural mechanic familiarity'] },
+            { brand: 'Sonalika', model: 'DI 42 / Tiger 40', hp: '40 HP', cc: '2780 cc', cyl: '3', lift: '1600 kgf',
+              pros: ['Competitive 1600 kgf lift & 2780 cc torque', 'Value-for-money pricing'],
+              cons: ['Resale trails Swaraj 735 in regional market', 'Slightly stiffer clutch on base trims'] }
+        ]
+    },
+    35: {
+        verdict: 'Swaraj 733 FE, 735 FEe & 834 FE pack class-leading 2592–2734 cc big-bore 3-cylinder engines vs smaller ~2048 cc rivals for superior lugging power.',
+        rivals: [
+            { brand: 'Mahindra', model: '265 DI XP Plus', hp: '33–35 HP', cc: '2048 cc', cyl: '3', lift: '1500 kgf',
+              pros: ['Strong 1500 kgf lift & frugal mileage', 'Compact & easy to maneuver'],
+              cons: ['Much smaller 2048 cc vs Swaraj 2734 cc', 'Lower raw torque in heavy puddling'] },
+            { brand: 'Mahindra', model: '275 DI TU', hp: '39 HP', cc: '2048 cc', cyl: '3', lift: '1200 kgf',
+              pros: ['Higher 39 HP rating & great fuel efficiency', 'Strong resale reputation'],
+              cons: ['Smaller 2048 cc engine displacement', '1200 kgf lift trails Swaraj 733 FE (1300 kgf)'] },
+            { brand: 'Sonalika', model: 'DI 35 / DI 734', hp: '35–39 HP', cc: '2780 cc', cyl: '3', lift: '1600 kgf',
+              pros: ['Big 2780 cc block & 1600 kgf lift', 'Good option for trolley haulage'],
+              cons: ['Heavier upfront feel in compact farms', 'Lower resale value vs Swaraj 735 family'] }
+        ]
+    },
+    29: {
+        verdict: 'Swaraj Target 630 brings modern compact styling, 2800 RPM punch, and 980 kgf lift — built specifically for vineyards, orchards, and row crops.',
+        rivals: [
+            { brand: 'John Deere', model: '3028 EN', hp: '28 HP', cc: '1331 cc', cyl: '3', lift: '910 kgf',
+              pros: ['Proven Yanmar 3-cyl reliability & 4WD grip', 'Ultra-narrow turning for dense orchards'],
+              cons: ['Lower 910 kgf lift vs Target 630 (980 kgf)', 'Significantly higher price & parts cost'] },
+            { brand: 'Sonalika', model: 'DI 30 Baagban', hp: '30 HP', cc: '2044 cc', cyl: '2', lift: '1250 kgf',
+              pros: ['Big 2044 cc displacement & 1250 kgf lift', 'Strong low-end pulling for implements'],
+              cons: ['2-cylinder vibration vs Swaraj’s smooth 3-cyl', 'Less agile at tight orchard turns'] },
+            { brand: 'Kubota', model: 'NeoStar B2741', hp: '27 HP', cc: '1261 cc', cyl: '3', lift: '750 kgf',
+              pros: ['Ultra-refined Japanese build & light weight', 'Low noise & tight turning radius'],
+              cons: ['Lower 750 kgf lift & 1261 cc engine', 'High purchase & servicing cost'] }
+        ]
+    },
+    25: {
+        verdict: 'Swaraj’s 25 HP range (724 XM/FE, 825 XM & Target 625) covers every need — from ultra-simple 1–2 cyl low-cost models to modern 3-cyl 4x4 orchard tractors.',
+        rivals: [
+            { brand: 'Mahindra', model: 'Jivo 245 DI', hp: '24 HP', cc: '1366 cc', cyl: '2', lift: '750 kgf',
+              pros: ['Compact 4WD design & strong brand reach', 'Good fuel economy in spraying/tilling'],
+              cons: ['Lower 750 kgf lift vs Swaraj (980–1000 kgf)', '2-cylinder roughness vs Target 625 3-cyl'] },
+            { brand: 'Kubota', model: 'NeoStar B2441', hp: '24 HP', cc: '1123 cc', cyl: '3', lift: '750 kgf',
+              pros: ['Very smooth 3-cyl Japanese engine', 'Lightweight for soft/orchard soils'],
+              cons: ['Lower 750 kgf lift & smaller 1123 cc block', 'Premium price & costly spare parts'] },
+            { brand: 'Sonalika', model: 'DI 22 / GT 22', hp: '22–24 HP', cc: '979 cc', cyl: '3', lift: '750 kgf',
+              pros: ['Budget-friendly compact 3-cyl package', 'Easy for narrow inter-cultivation'],
+              cons: ['Much smaller 979 cc engine & 750 kgf lift', 'Lower pulling strength on heavy implements'] }
+        ]
+    },
+    15: {
+        verdict: 'Swaraj 717 is India’s classic tough mini tractor — 870 cc, 780 kgf lift, and dead-simple 1-cylinder mechanics anyone can maintain affordably.',
+        rivals: [
+            { brand: 'Mahindra', model: 'Yuvraj 215 NXT', hp: '15 HP', cc: '863.5 cc', cyl: '1', lift: '778 kgf',
+              pros: ['Direct rival with solid Mahindra network', 'Great mileage for spraying & inter-row work'],
+              cons: ['Slightly smaller 863.5 cc vs Swaraj 870 cc', 'Slightly narrower heavy-implement feel'] },
+            { brand: 'Sonalika', model: 'GT 20 Rx', hp: '20 HP', cc: '959 cc', cyl: '3', lift: '750 kgf',
+              pros: ['Smoother 3-cylinder 20 HP Mitsubishi engine', 'Extra speed & power headroom'],
+              cons: ['Costs more upfront than Swaraj 717', 'Slightly lower 750 kgf lift rating'] },
+            { brand: 'Kubota', model: 'NeoStar A211S', hp: '21 HP', cc: '1001 cc', cyl: '3', lift: '750 kgf',
+              pros: ['Refined 3-cyl Japanese build quality', 'Excellent turning & comfort'],
+              cons: ['Much higher price for a mini tractor', 'Lower 750 kgf lift & expensive parts'] }
+        ]
+    }
+};
+
+function getCompetitorGroup(hpNum) {
+    var keys = Object.keys(COMPETITOR_BY_HP).map(Number).sort(function(a, b) { return Math.abs(a - hpNum) - Math.abs(b - hpNum); });
+    return COMPETITOR_BY_HP[keys[0]];
+}
+
+var modalTabsBound = false;
+function setTractorModalTab(tabName) {
+    var specsBtn = document.getElementById('modal-tab-specs');
+    var compBtn = document.getElementById('modal-tab-compare');
+    var specsPanel = document.getElementById('modal-panel-specs');
+    var compPanel = document.getElementById('modal-panel-compare');
+    var card = document.getElementById('tractor-modal-card');
+    var isCompare = tabName === 'compare';
+
+    if (specsBtn) specsBtn.classList.toggle('active', !isCompare);
+    if (compBtn) compBtn.classList.toggle('active', isCompare);
+    if (specsPanel) specsPanel.style.display = isCompare ? 'none' : 'block';
+    if (compPanel) compPanel.style.display = isCompare ? 'block' : 'none';
+    if (card) card.classList.toggle('compare-wide', isCompare);
+}
+
+function bindTractorModalTabs() {
+    if (modalTabsBound) return;
+    modalTabsBound = true;
+    var specsBtn = document.getElementById('modal-tab-specs');
+    var compBtn = document.getElementById('modal-tab-compare');
+    if (specsBtn) specsBtn.addEventListener('click', function() { setTractorModalTab('specs'); });
+    if (compBtn) compBtn.addEventListener('click', function() { setTractorModalTab('compare'); });
+}
+
+function renderCompetitorAnalysis(tractor) {
+    var container = document.getElementById('modal-competitor-content');
+    if (!container) return;
+
+    var hpNum = parseInt(tractor.hp, 10) || 40;
+    var swCc = parseInt(tractor.cc, 10) || 0;
+    var swLift = parseInt(tractor.lift, 10) || 0;
+    var group = getCompetitorGroup(hpNum);
+
+    function deltaBadge(rivalVal, baseVal) {
+        if (!rivalVal || !baseVal) return '';
+        var diff = rivalVal - baseVal;
+        if (Math.abs(diff) < 30) return '';
+        if (diff > 0) return '<span class="comp-delta better">+' + diff + '</span>';
+        return '<span class="comp-delta lower">' + diff + '</span>';
+    }
+
+    var rowsHtml = '<tr class="comp-row-swaraj">' +
+        '<td><div class="comp-model-cell"><span class="comp-brand-pill">Swaraj &bull; Yours</span><strong>' + tractor.name + '</strong></div></td>' +
+        '<td>' + tractor.hp + '</td>' +
+        '<td>' + tractor.cc + '</td>' +
+        '<td>' + tractor.cyl + ' Cyl</td>' +
+        '<td>' + tractor.lift + '</td>' +
+    '</tr>';
+
+    group.rivals.forEach(function(r) {
+        var rCc = parseInt(r.cc, 10) || 0;
+        var rLift = parseInt(r.lift, 10) || 0;
+        rowsHtml += '<tr>' +
+            '<td><div class="comp-model-cell"><span class="comp-brand-pill">' + r.brand + '</span><strong>' + r.model + '</strong></div></td>' +
+            '<td>' + r.hp + '</td>' +
+            '<td>' + r.cc + deltaBadge(rCc, swCc) + '</td>' +
+            '<td>' + r.cyl + ' Cyl</td>' +
+            '<td>' + r.lift + deltaBadge(rLift, swLift) + '</td>' +
+        '</tr>';
+    });
+
+    var cardsHtml = group.rivals.map(function(r) {
+        return '<div class="comp-rival-card">' +
+            '<div class="comp-rival-head">' +
+                '<span class="comp-brand-pill">' + r.brand + '</span>' +
+                '<div class="comp-rival-name">' + r.model + '</div>' +
+                '<div class="comp-rival-sub">' + r.hp + ' &bull; ' + r.cc + ' &bull; ' + r.cyl + ' Cyl</div>' +
+            '</div>' +
+            '<div><div class="comp-pc-label pro">Pros</div><ul class="comp-pc-list">' + r.pros.map(function(p) { return '<li>' + p + '</li>'; }).join('') + '</ul></div>' +
+            '<div><div class="comp-pc-label con">Cons</div><ul class="comp-pc-list">' + r.cons.map(function(c) { return '<li>' + c + '</li>'; }).join('') + '</ul></div>' +
+        '</div>';
+    }).join('');
+
+    container.innerHTML =
+        '<div class="comp-verdict"><strong>Why Swaraj wins:</strong> ' + group.verdict + '</div>' +
+        '<div class="comp-table-wrap"><table class="comp-table">' +
+            '<thead><tr><th>Model</th><th>Power</th><th>Engine CC</th><th>Cylinders</th><th>Lift</th></tr></thead>' +
+            '<tbody>' + rowsHtml + '</tbody>' +
+        '</table></div>' +
+        '<div class="comp-cards-grid">' + cardsHtml + '</div>' +
+        '<p class="comp-disclaimer">Indicative Indian market specs vs nearest HP-class rivals (deltas shown relative to ' + tractor.name + '). Verify exact variant details on official spec sheets.</p>';
+}
+
 function openTractorModalByData(tractor) {
+    bindTractorModalTabs();
     var drive = getTractorDrive(tractor);
     var imgEl = document.getElementById('modal-tractor-img');
     if (imgEl) {
@@ -558,6 +805,9 @@ function openTractorModalByData(tractor) {
     document.getElementById('modal-rpm').textContent = tractor.rpm;
     document.getElementById('modal-lifting').textContent = tractor.lift;
     document.getElementById('modal-weight').textContent = tractor.weight;
+
+    renderCompetitorAnalysis(tractor);
+    setTractorModalTab('specs');
 
     document.getElementById('tractor-modal').style.display = 'flex';
     document.getElementById('tractor-modal').classList.add('active');

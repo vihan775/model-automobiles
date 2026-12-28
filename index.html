@@ -16,7 +16,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="styles.css?v=18">
+    <link rel="stylesheet" href="styles.css?v=20">
 
     <!-- Google Translate Script -->
     <script type="text/javascript">
@@ -31,15 +31,6 @@
     <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 </head>
 <body>
-    <!-- Massive Scrolling Background for Showroom -->
-    <div id="scrolling-farm-bg">
-        <img src="images/farm_part1.jpg" alt="Lush green farm sky">
-        <img src="images/farm_part2.jpg" alt="Farm landscape section 2">
-        <img src="images/farm_part3.jpg" alt="Farm landscape section 3">
-        <img src="images/farm_part4.jpg" alt="Farm landscape section 4">
-        <img src="images/farm_part5.jpg" alt="Farm landscape section 5">
-    </div>
-
     <div id="google_translate_element"></div>
 
     <div id="app-container">
@@ -260,6 +251,15 @@
 
             <!-- Flagship Showroom Tab -->
             <div class="content owner-tab-content showroom-container" id="owner-home-tab">
+                <!-- Full-Bleed Scrolling Farm Background (clipped to showroom height) -->
+                <div id="scrolling-farm-bg" aria-hidden="true">
+                    <img src="images/farm_part1.jpg" alt="">
+                    <img src="images/farm_part2.jpg" alt="">
+                    <img src="images/farm_part3.jpg" alt="">
+                    <img src="images/farm_part4.jpg" alt="">
+                    <img src="images/farm_part5.jpg" alt="">
+                </div>
+                <div class="showroom-inner">
                 <!-- Cinematic Showroom Hero -->
                 <div class="sr-hero">
                     <div class="sr-hero-bg" style="background-image: url('images/farm_part1.jpg');"></div>
@@ -343,6 +343,7 @@
 
                 <div id="tractor-grid" class="tractor-grid-modern">
                     <!-- Populated by JS -->
+                </div>
                 </div>
             </div>
 
@@ -1172,9 +1173,9 @@
         </div>
     </div>
 
-    <!-- Tractor Spec Sheet Modal -->
+    <!-- Tractor Spec Sheet & Competitor Analysis Modal -->
     <div id="tractor-modal" class="sidebar-overlay modal-backdrop" style="display: none;">
-        <div class="modal-card modal-card-tractor">
+        <div class="modal-card modal-card-tractor" id="tractor-modal-card">
             <button class="close-modal-btn" onclick="closeTractorModal()" aria-label="Close modal">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
             </button>
@@ -1187,14 +1188,23 @@
                     <span class="tractor-drive-badge" id="modal-drive-badge">2WD</span>
                 </div>
                 <h2 id="modal-tractor-name" class="tractor-modal-title">Tractor Name</h2>
+                <div class="tractor-modal-tabs" role="tablist">
+                    <button type="button" class="tractor-modal-tab active" id="modal-tab-specs" role="tab">Specifications</button>
+                    <button type="button" class="tractor-modal-tab" id="modal-tab-compare" role="tab">Competitor Analysis</button>
+                </div>
             </div>
-            <div class="tractor-specs-grid">
-                <div class="spec-tile"><span class="spec-label">HP Category</span><span class="spec-val" id="modal-hp"></span></div>
-                <div class="spec-tile"><span class="spec-label">Engine Capacity</span><span class="spec-val" id="modal-cc"></span></div>
-                <div class="spec-tile"><span class="spec-label">Cylinders</span><span class="spec-val" id="modal-cylinders"></span></div>
-                <div class="spec-tile"><span class="spec-label">Rated RPM</span><span class="spec-val" id="modal-rpm"></span></div>
-                <div class="spec-tile"><span class="spec-label">Lifting Capacity</span><span class="spec-val" id="modal-lifting"></span></div>
-                <div class="spec-tile"><span class="spec-label">Weight</span><span class="spec-val" id="modal-weight"></span></div>
+            <div id="modal-panel-specs">
+                <div class="tractor-specs-grid">
+                    <div class="spec-tile"><span class="spec-label">HP Category</span><span class="spec-val" id="modal-hp"></span></div>
+                    <div class="spec-tile"><span class="spec-label">Engine Capacity</span><span class="spec-val" id="modal-cc"></span></div>
+                    <div class="spec-tile"><span class="spec-label">Cylinders</span><span class="spec-val" id="modal-cylinders"></span></div>
+                    <div class="spec-tile"><span class="spec-label">Rated RPM</span><span class="spec-val" id="modal-rpm"></span></div>
+                    <div class="spec-tile"><span class="spec-label">Lifting Capacity</span><span class="spec-val" id="modal-lifting"></span></div>
+                    <div class="spec-tile"><span class="spec-label">Weight</span><span class="spec-val" id="modal-weight"></span></div>
+                </div>
+            </div>
+            <div id="modal-panel-compare" style="display: none;">
+                <div class="comp-section" id="modal-competitor-content"></div>
             </div>
             <div class="tractor-modal-footer">
                 <span>Model Automobiles &bull; Gondia</span>
@@ -1203,6 +1213,6 @@
         </div>
     </div>
 
-    <script src="app.js?v=18"></script>
+    <script src="app.js?v=20"></script>
 </body>
 </html>
