@@ -379,48 +379,186 @@ const tractorModels = [
     { name: "SWARAJ 724 FE 4x4", hp: "25 HP", cc: "1824 cc", cyl: "2", rpm: "1800 RPM", lift: "1000 kgf", weight: "1450 kg", img: "images/tractors/tractor23.png" }
 ];
 
-function renderTractors() {
-    const grid = document.getElementById('tractor-grid');
-    if(!grid) return;
-    grid.innerHTML = '';
-    
-    // Sort by HP descending
-    const sortedTractors = [...tractorModels].sort((a, b) => {
-        const hpA = parseInt(a.hp);
-        const hpB = parseInt(b.hp);
-        return hpB - hpA;
+var showroomState = {
+    search: '',
+    filter: 'all',
+    sort: 'hp-desc',
+    view: 'grid',
+    bound: false
+};
+
+function getTractorDrive(tractor) {
+    var n = String(tractor.name || '').toLowerCase();
+    return (n.includes('4wd') || n.includes('4x4')) ? '4WD' : '2WD';
+}
+
+function bindShowroomControls() {
+    if (showroomState.bound) return;
+    showroomState.bound = true;
+
+    var searchEl = document.getElementById('sr-search');
+    if (searchEl) {
+        searchEl.addEventListener('input', function() {
+            showroomState.search = searchEl.value.trim().toLowerCase();
+            renderTractors();
+        });
+    }
+
+    document.querySelectorAll('#sr-filter-chips .sr-chip').forEach(function(chip) {
+        chip.addEventListener('click', function() {
+            document.querySelectorAll('#sr-filter-chips .sr-chip').forEach(function(c) { c.classList.remove('active'); });
+            chip.classList.add('active');
+            showroomState.filter = chip.getAttribute('data-filter');
+            renderTractors();
+        });
     });
-    
-    grid.className = 'tractor-zigzag';
-    
-    sortedTractors.forEach((tractor, index) => {
-        const card = document.createElement('div');
-        card.className = index % 2 === 0 ? 'tractor-card zigzag-left' : 'tractor-card zigzag-right';
-        card.innerHTML = `
-            <div class="tractor-img-container">
-                <img src="${tractor.img}" alt="${tractor.name}" class="tractor-img">
-            </div>
-            <div class="tractor-info">
-                <h3>${tractor.name}</h3>
-                <p style="color:var(--primary-red); font-weight:700;">${tractor.hp} Category</p>
-            </div>
-        `;
-        card.onclick = () => openTractorModalByData(tractor);
+
+    var sortEl = document.getElementById('sr-sort');
+    if (sortEl) {
+        sortEl.addEventListener('change', function() {
+            showroomState.sort = sortEl.value;
+            renderTractors();
+        });
+    }
+
+    var gridBtn = document.getElementById('sr-view-grid');
+    var zigBtn = document.getElementById('sr-view-zigzag');
+    if (gridBtn && zigBtn) {
+        gridBtn.addEventListener('click', function() {
+            showroomState.view = 'grid';
+            gridBtn.classList.add('active');
+            zigBtn.classList.remove('active');
+            renderTractors();
+        });
+        zigBtn.addEventListener('click', function() {
+            showroomState.view = 'zigzag';
+            zigBtn.classList.add('active');
+            gridBtn.classList.remove('active');
+            renderTractors();
+        });
+    }
+
+    var spotlight = document.getElementById('sr-flagship-spotlight');
+    if (spotlight) {
+        var openFlagship = function() {
+            var flagship = tractorModels.find(function(t) { return t.name === 'SWARAJ 969 FE'; }) || tractorModels[0];
+            if (flagship) openTractorModalByData(flagship);
+        };
+        spotlight.addEventListener('click', openFlagship);
+        spotlight.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFlagship(); }
+        });
+    }
+}
+
+function resetShowroomFilters() {
+    showroomState.search = '';
+    showroomState.filter = 'all';
+    showroomState.sort = 'hp-desc';
+    var searchEl = document.getElementById('sr-search');
+    if (searchEl) searchEl.value = '';
+    var sortEl = document.getElementById('sr-sort');
+    if (sortEl) sortEl.value = 'hp-desc';
+    document.querySelectorAll('#sr-filter-chips .sr-chip').forEach(function(c) {
+        c.classList.toggle('active', c.getAttribute('data-filter') === 'all');
+    });
+    renderTractors();
+}
+
+function renderTractors() {
+    bindShowroomControls();
+    const grid = document.getElementById('tractor-grid');
+    if (!grid) return;
+
+    var statCount = document.getElementById('sr-stat-count');
+    if (statCount) statCount.textContent = String(tractorModels.length);
+
+    var filtered = tractorModels.filter(function(t) {
+        var hp = parseInt(t.hp, 10) || 0;
+        var drive = getTractorDrive(t);
+        if (showroomState.filter === 'compact' && hp > 29) return false;
+        if (showroomState.filter === 'utility' && (hp < 35 || hp > 45)) return false;
+        if (showroomState.filter === 'heavy' && hp < 48) return false;
+        if (showroomState.filter === '4wd' && drive !== '4WD') return false;
+        if (showroomState.search) {
+            var hay = (t.name + ' ' + t.hp + ' ' + t.cc + ' ' + drive).toLowerCase();
+            if (!hay.includes(showroomState.search)) return false;
+        }
+        return true;
+    });
+
+    filtered.sort(function(a, b) {
+        if (showroomState.sort === 'hp-asc') return (parseInt(a.hp, 10) || 0) - (parseInt(b.hp, 10) || 0);
+        if (showroomState.sort === 'lift-desc') return (parseInt(b.lift, 10) || 0) - (parseInt(a.lift, 10) || 0);
+        if (showroomState.sort === 'weight-desc') return (parseInt(b.weight, 10) || 0) - (parseInt(a.weight, 10) || 0);
+        return (parseInt(b.hp, 10) || 0) - (parseInt(a.hp, 10) || 0);
+    });
+
+    var resText = document.getElementById('sr-results-text');
+    if (resText) {
+        resText.textContent = 'Showing ' + filtered.length + ' of ' + tractorModels.length + ' models';
+    }
+
+    grid.innerHTML = '';
+    grid.className = showroomState.view === 'zigzag' ? 'tractor-zigzag' : 'tractor-grid-modern';
+
+    if (filtered.length === 0) {
+        grid.innerHTML = '<div class="sr-empty"><h3>No matching tractors</h3><p>Try a different model name or clear your active filters.</p><button type="button" class="btn primary-btn" onclick="resetShowroomFilters()">Reset Filters</button></div>';
+        return;
+    }
+
+    filtered.forEach(function(tractor, index) {
+        var drive = getTractorDrive(tractor);
+        var card = document.createElement('div');
+        card.className = 'sr-card' + (showroomState.view === 'zigzag' ? (index % 2 === 0 ? ' zigzag-left' : ' zigzag-right') : '');
+        card.innerHTML =
+            '<div class="sr-card-stage">' +
+                '<div class="sr-card-badges">' +
+                    '<span class="sr-badge-hp">' + tractor.hp + '</span>' +
+                    '<span class="sr-badge-drive' + (drive === '4WD' ? ' is-4wd' : '') + '">' + drive + '</span>' +
+                '</div>' +
+                '<img src="' + tractor.img + '" alt="' + tractor.name + '" class="sr-card-img" loading="lazy">' +
+            '</div>' +
+            '<div class="sr-card-body">' +
+                '<h3 class="sr-card-title">' + tractor.name + '</h3>' +
+                '<div class="sr-mini-specs">' +
+                    '<div class="sr-spec-cell"><span class="sr-spec-k">Engine</span><span class="sr-spec-v">' + tractor.cc + '</span></div>' +
+                    '<div class="sr-spec-cell"><span class="sr-spec-k">Cylinders</span><span class="sr-spec-v">' + tractor.cyl + ' Cyl</span></div>' +
+                    '<div class="sr-spec-cell"><span class="sr-spec-k">Lifting</span><span class="sr-spec-v">' + tractor.lift + '</span></div>' +
+                    '<div class="sr-spec-cell"><span class="sr-spec-k">Weight</span><span class="sr-spec-v">' + tractor.weight + '</span></div>' +
+                '</div>' +
+                '<div class="sr-card-foot">' +
+                    '<span class="sr-card-rpm">' + tractor.rpm + '</span>' +
+                    '<span>View Specs &rarr;</span>' +
+                '</div>' +
+            '</div>';
+        card.onclick = function() { openTractorModalByData(tractor); };
         grid.appendChild(card);
     });
 }
 
 function openTractorModalByData(tractor) {
+    var drive = getTractorDrive(tractor);
+    var imgEl = document.getElementById('modal-tractor-img');
+    if (imgEl) {
+        imgEl.src = tractor.img;
+        imgEl.alt = tractor.name;
+    }
     document.getElementById('modal-tractor-name').textContent = tractor.name;
     var badge = document.getElementById('modal-hp-badge');
     if (badge) badge.textContent = tractor.hp.toUpperCase() + ' CATEGORY';
+    var driveBadge = document.getElementById('modal-drive-badge');
+    if (driveBadge) {
+        driveBadge.textContent = drive;
+        driveBadge.className = 'tractor-drive-badge' + (drive === '4WD' ? ' is-4wd' : '');
+    }
     document.getElementById('modal-hp').textContent = tractor.hp;
     document.getElementById('modal-cc').textContent = tractor.cc;
     document.getElementById('modal-cylinders').textContent = tractor.cyl;
     document.getElementById('modal-rpm').textContent = tractor.rpm;
     document.getElementById('modal-lifting').textContent = tractor.lift;
     document.getElementById('modal-weight').textContent = tractor.weight;
-    
+
     document.getElementById('tractor-modal').style.display = 'flex';
     document.getElementById('tractor-modal').classList.add('active');
 }

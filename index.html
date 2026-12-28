@@ -16,7 +16,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="styles.css?v=16">
+    <link rel="stylesheet" href="styles.css?v=18">
 
     <!-- Google Translate Script -->
     <script type="text/javascript">
@@ -258,14 +258,90 @@
                 </div>
             </nav>
 
-            <!-- Showroom Tab -->
+            <!-- Flagship Showroom Tab -->
             <div class="content owner-tab-content showroom-container" id="owner-home-tab">
-                <div class="showroom-hero-banner">
-                    <span class="showroom-pill">AUTHORIZED SWARAJ LINEUP</span>
-                    <h2>Swaraj Tractor Showroom</h2>
-                    <p>Explore all 23 models sorted by horsepower. Click any tractor to view full specifications.</p>
+                <!-- Cinematic Showroom Hero -->
+                <div class="sr-hero">
+                    <div class="sr-hero-bg" style="background-image: url('images/farm_part1.jpg');"></div>
+                    <div class="sr-hero-scrim"></div>
+                    <div class="sr-hero-content">
+                        <div class="sr-hero-left">
+                            <span class="hero-kicker">
+                                <span class="kicker-dot"></span>
+                                Authorized Swaraj Dealership &bull; Gondia
+                            </span>
+                            <h2 class="sr-hero-title">The Complete<br>Swaraj Lineup.</h2>
+                            <p class="sr-hero-sub">Browse, filter, and compare all 23 tractors — from agile 15 HP orchard specialists to 65 HP flagship workhorses.</p>
+                            <div class="sr-hero-metrics">
+                                <div class="sr-metric">
+                                    <span class="sr-metric-num" id="sr-stat-count">23</span>
+                                    <span class="sr-metric-lbl">Models</span>
+                                </div>
+                                <div class="sr-metric-div"></div>
+                                <div class="sr-metric">
+                                    <span class="sr-metric-num">15–65 HP</span>
+                                    <span class="sr-metric-lbl">Power Range</span>
+                                </div>
+                                <div class="sr-metric-div"></div>
+                                <div class="sr-metric">
+                                    <span class="sr-metric-num">4WD / 2WD</span>
+                                    <span class="sr-metric-lbl">Drivetrains</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sr-spotlight" id="sr-flagship-spotlight" role="button" tabindex="0" aria-label="View Swaraj 969 FE Flagship Specifications">
+                            <div class="sr-spotlight-glow"></div>
+                            <span class="sr-spotlight-tag">FLAGSHIP &bull; 65 HP</span>
+                            <img src="images/tractors/tractor13.png" alt="Swaraj 969 FE" class="sr-spotlight-img">
+                            <div class="sr-spotlight-meta">
+                                <div>
+                                    <div class="sr-spotlight-name">Swaraj 969 FE</div>
+                                    <div class="sr-spotlight-spec">3478 cc &bull; 2200 kgf Lift &bull; 3 Cyl</div>
+                                </div>
+                                <span class="sr-spotlight-cta">Specs &rarr;</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div id="tractor-grid">
+
+                <!-- Showroom Discovery & Filter Toolbar -->
+                <div class="sr-toolbar">
+                    <div class="sr-search-wrap">
+                        <svg class="sr-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input type="text" id="sr-search" placeholder="Search model (e.g. 744, XT, Target, 4WD)..." aria-label="Search tractors">
+                    </div>
+
+                    <div class="sr-filter-chips" id="sr-filter-chips" role="group" aria-label="Filter by category">
+                        <button type="button" class="sr-chip active" data-filter="all">All</button>
+                        <button type="button" class="sr-chip" data-filter="compact">Compact (&le;29 HP)</button>
+                        <button type="button" class="sr-chip" data-filter="utility">Utility (35–45 HP)</button>
+                        <button type="button" class="sr-chip" data-filter="heavy">Heavy Duty (48+ HP)</button>
+                        <button type="button" class="sr-chip" data-filter="4wd">4WD / 4x4</button>
+                    </div>
+
+                    <div class="sr-toolbar-right">
+                        <select id="sr-sort" class="sr-sort-select" aria-label="Sort tractors">
+                            <option value="hp-desc">HP: High &rarr; Low</option>
+                            <option value="hp-asc">HP: Low &rarr; High</option>
+                            <option value="lift-desc">Lift Capacity</option>
+                            <option value="weight-desc">Weight</option>
+                        </select>
+                        <div class="sr-view-toggle" role="group" aria-label="Layout view">
+                            <button type="button" class="sr-view-btn active" id="sr-view-grid" title="Grid View" aria-label="Grid View">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                            </button>
+                            <button type="button" class="sr-view-btn" id="sr-view-zigzag" title="Timeline View" aria-label="Timeline View">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="3" x2="12" y2="21"/><rect x="3" y="4" width="6" height="5" rx="1"/><rect x="15" y="10" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sr-results-bar">
+                    <span id="sr-results-text">Showing 23 of 23 models</span>
+                </div>
+
+                <div id="tractor-grid" class="tractor-grid-modern">
                     <!-- Populated by JS -->
                 </div>
             </div>
@@ -1102,8 +1178,16 @@
             <button class="close-modal-btn" onclick="closeTractorModal()" aria-label="Close modal">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
             </button>
-            <span class="tractor-modal-badge" id="modal-hp-badge">SPECIFICATIONS</span>
-            <h2 id="modal-tractor-name" class="tractor-modal-title">Tractor Name</h2>
+            <div class="tractor-modal-stage">
+                <img id="modal-tractor-img" src="" alt="Tractor Preview" class="tractor-modal-img">
+            </div>
+            <div class="tractor-modal-header">
+                <div class="tractor-modal-badges">
+                    <span class="tractor-modal-badge" id="modal-hp-badge">SPECIFICATIONS</span>
+                    <span class="tractor-drive-badge" id="modal-drive-badge">2WD</span>
+                </div>
+                <h2 id="modal-tractor-name" class="tractor-modal-title">Tractor Name</h2>
+            </div>
             <div class="tractor-specs-grid">
                 <div class="spec-tile"><span class="spec-label">HP Category</span><span class="spec-val" id="modal-hp"></span></div>
                 <div class="spec-tile"><span class="spec-label">Engine Capacity</span><span class="spec-val" id="modal-cc"></span></div>
@@ -1112,9 +1196,13 @@
                 <div class="spec-tile"><span class="spec-label">Lifting Capacity</span><span class="spec-val" id="modal-lifting"></span></div>
                 <div class="spec-tile"><span class="spec-label">Weight</span><span class="spec-val" id="modal-weight"></span></div>
             </div>
+            <div class="tractor-modal-footer">
+                <span>Model Automobiles &bull; Gondia</span>
+                <a href="tel:8830207498" class="tractor-modal-call">Enquire: 8830207498</a>
+            </div>
         </div>
     </div>
 
-    <script src="app.js?v=14"></script>
+    <script src="app.js?v=18"></script>
 </body>
 </html>
