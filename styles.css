@@ -1900,6 +1900,106 @@ body.showroom-active {
     margin: 0 auto;
 }
 
+/* Brand Switcher: Swaraj Tractors | Fieldking Implements */
+.sr-brand-switcher {
+    display: inline-flex;
+    gap: 6px;
+    padding: 5px;
+    border-radius: 14px;
+    background: rgba(9, 14, 22, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    margin-bottom: 14px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+    flex-wrap: wrap;
+}
+
+.sr-brand-btn {
+    border: none;
+    background: transparent;
+    color: rgba(241, 245, 249, 0.85);
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    font-weight: 700;
+    padding: 9px 16px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+}
+
+.sr-brand-btn:hover {
+    color: #FFFFFF;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.sr-brand-btn.active {
+    background: #FFFFFF;
+    color: #0F172A;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
+}
+
+.sr-brand-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+}
+
+.sr-brand-dot.swaraj { background: #D91920; }
+.sr-brand-dot.fieldking { background: #F97316; }
+
+.sr-brand-count {
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    color: inherit;
+}
+
+.sr-brand-btn.active .sr-brand-count {
+    background: rgba(15, 23, 42, 0.1);
+}
+
+.sr-badge-hp.fk-hp {
+    background: #EA580C;
+    color: #FFFFFF;
+}
+
+.sr-badge-drive.fk-cat {
+    background: rgba(249, 115, 22, 0.14);
+    color: #C2410C;
+}
+
+body.dark-mode .sr-badge-drive.fk-cat {
+    background: rgba(249, 115, 22, 0.22);
+    color: #FDBA74;
+}
+
+.sr-card.fk-card:hover {
+    border-color: #F97316;
+    box-shadow: 0 22px 42px rgba(0, 0, 0, 0.34), 0 0 0 1px #F97316;
+}
+
+.sr-card.fk-card .sr-card-foot {
+    color: #EA580C;
+}
+
+body.dark-mode .sr-card.fk-card .sr-card-foot {
+    color: #FB923C;
+}
+
+.sr-chip.fk-active {
+    background: #EA580C !important;
+    border-color: #EA580C !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 12px rgba(234, 88, 12, 0.32) !important;
+}
+
 #scrolling-farm-bg {
     position: absolute;
     inset: 0;

@@ -429,7 +429,141 @@ const tractorModels = [
     { name: "SWARAJ 724 FE 4x4", hp: "25 HP", cc: "1824 cc", cyl: "2", rpm: "1800 RPM", lift: "1000 kgf", weight: "1450 kg", drive: "4WD", img: "images/tractors/tractor23.png" }
 ];
 
+const fieldkingModels = [
+    {
+        name: "Fieldking Swades Combine Harvester",
+        category: "Harvesting",
+        hp: "102 HP",
+        hpSort: 102,
+        width: "2.2 m Cutter",
+        elements: "Linear Thresher",
+        drive: "Hydrostatic (HST)",
+        weight: "Track Type",
+        weightSort: 3200,
+        bestFor: "Paddy, Wheat, Maize & Soybean",
+        img: "images/fieldking/fk_swades_harvester.png"
+    },
+    {
+        name: "Fieldking Track Combine (FKCH-2200)",
+        category: "Harvesting",
+        hp: "88–102 HP",
+        hpSort: 95,
+        width: "2.2 m Header",
+        elements: "500–550 mm Tracks",
+        drive: "≤20 kPa Low Pressure",
+        weight: "350 mm Clearance",
+        weightSort: 3000,
+        bestFor: "Wet, Muddy & Multi-Crop Fields",
+        img: "images/fieldking/fk_track_harvester.png"
+    },
+    {
+        name: "Fieldking Termivator Gold Rotary Tiller",
+        category: "Tillage",
+        hp: "40–70 HP",
+        hpSort: 70,
+        width: "150–225 cm",
+        elements: "36–54 Boron Blades",
+        drive: "Semi-Auto Dual Speed",
+        weight: "465–555 kg",
+        weightSort: 555,
+        bestFor: "Deep Seedbed & Oil-Bath Duty",
+        img: "images/fieldking/fk_terminator_gold.png"
+    },
+    {
+        name: "Fieldking Maxx Gold Rotary Tiller",
+        category: "Tillage",
+        hp: "35–60 HP",
+        hpSort: 60,
+        width: "125–200 cm",
+        elements: "30–48 Boron Blades",
+        drive: "Multi Dual-Speed Gear",
+        weight: "375–465 kg",
+        weightSort: 465,
+        bestFor: "Fuel-Efficient Helical Tillage",
+        img: "images/fieldking/fk_maxx_gold.png"
+    },
+    {
+        name: "Fieldking Rotary Disc Harrow (7 Disc)",
+        category: "Tillage",
+        hp: "45–75 HP",
+        hpSort: 75,
+        width: "7 Disc Setup",
+        elements: "24\" Boron Steel Discs",
+        drive: "PTO Gear Drive",
+        weight: "Heavy-Duty Frame",
+        weightSort: 620,
+        bestFor: "Dry Clod Breaking & Paddy Puddling",
+        img: "images/fieldking/fk_rotary_disc_harrow.png"
+    },
+    {
+        name: "Fieldking Hydraulic Reversible MB Plough",
+        category: "Tillage",
+        hp: "45–75 HP",
+        hpSort: 75,
+        width: "700–1300 mm",
+        elements: "2 Bottom / Furrows",
+        drive: "Double-Act. Hydraulic",
+        weight: "415–590 kg",
+        weightSort: 590,
+        bestFor: "Deep Inversion & Hard Black Soil",
+        img: "images/fieldking/fk_mb_plough.png"
+    },
+    {
+        name: "Fieldking Square Baler (FKSB-511)",
+        category: "Post-Harvest",
+        hp: "35–50 HP",
+        hpSort: 50,
+        width: "1850 mm Pickup",
+        elements: "2 Knotters",
+        drive: "540 RPM PTO",
+        weight: "1330 kg",
+        weightSort: 1330,
+        bestFor: "460×360 mm Rectangular Straw Bales",
+        img: "images/fieldking/fk_square_baler.png"
+    },
+    {
+        name: "Fieldking Rigid Cultivator (9 Tyne)",
+        category: "Tillage",
+        hp: "40–55 HP",
+        hpSort: 55,
+        width: "1828 mm",
+        elements: "9 Bolted Shovels",
+        drive: "Cat-II 3-Point Hitch",
+        weight: "190–240 kg",
+        weightSort: 240,
+        bestFor: "Primary Soil Loosening & Hard Soil",
+        img: "images/fieldking/fk_rigid_cultivator.png"
+    },
+    {
+        name: "Fieldking Duckfoot Cultivator (9 Tyne)",
+        category: "Tillage",
+        hp: "40–55 HP",
+        hpSort: 55,
+        width: "1828 mm",
+        elements: "9 Duckfoot Sweeps",
+        drive: "Cat-II 3-Point Hitch",
+        weight: "190–240 kg",
+        weightSort: 240,
+        bestFor: "Broad-Share Weed Cutting & Stirring",
+        img: "images/fieldking/fk_duckfoot_cultivator.png"
+    },
+    {
+        name: "Fieldking Mini Round Baler (FKMRB-0850)",
+        category: "Post-Harvest",
+        hp: "30+ HP",
+        hpSort: 30,
+        width: "70 cm Pickup",
+        elements: "60–100 Bales/Hr",
+        drive: "540 RPM PTO (Jute)",
+        weight: "450 kg",
+        weightSort: 450,
+        bestFor: "15–25 kg Compact Paddy Straw Bales",
+        img: "images/fieldking/fk_round_baler.png"
+    }
+];
+
 var showroomState = {
+    brand: 'swaraj',
     search: '',
     filter: 'all',
     sort: 'hp-desc',
@@ -443,9 +577,120 @@ function getTractorDrive(tractor) {
     return (n.includes('4wd') || n.includes('4x4')) ? '4WD' : '2WD';
 }
 
+function updateShowroomBrandChrome() {
+    var isFk = showroomState.brand === 'fieldking';
+    var swBtn = document.getElementById('sr-brand-swaraj');
+    var fkBtn = document.getElementById('sr-brand-fieldking');
+    if (swBtn) { swBtn.classList.toggle('active', !isFk); swBtn.setAttribute('aria-selected', String(!isFk)); }
+    if (fkBtn) { fkBtn.classList.toggle('active', isFk); fkBtn.setAttribute('aria-selected', String(isFk)); }
+
+    var kicker = document.getElementById('sr-hero-kicker');
+    var title = document.getElementById('sr-hero-title');
+    var sub = document.getElementById('sr-hero-sub');
+    var metrics = document.getElementById('sr-hero-metrics');
+    var spTag = document.getElementById('sr-spotlight-tag');
+    var spImg = document.getElementById('sr-spotlight-img');
+    var spName = document.getElementById('sr-spotlight-name');
+    var spSpec = document.getElementById('sr-spotlight-spec');
+    var searchEl = document.getElementById('sr-search');
+    var chipsWrap = document.getElementById('sr-filter-chips');
+    var sortEl = document.getElementById('sr-sort');
+
+    if (isFk) {
+        if (kicker) kicker.innerHTML = '<span class="kicker-dot" style="background:#F97316;box-shadow:0 0 0 4px rgba(249,115,22,0.28);"></span>Authorized Fieldking Dealership &bull; Gondia';
+        if (title) title.innerHTML = 'Fieldking Farm<br>Implements.';
+        if (sub) sub.textContent = 'Explore all 10 official Fieldking implements — rotary tillers, cultivators, ploughs, balers, and multi-crop track combine harvesters.';
+        if (metrics) metrics.innerHTML =
+            '<div class="sr-metric"><span class="sr-metric-num">' + fieldkingModels.length + '</span><span class="sr-metric-lbl">Products</span></div>' +
+            '<div class="sr-metric-div"></div>' +
+            '<div class="sr-metric"><span class="sr-metric-num">30–102 HP</span><span class="sr-metric-lbl">Power Range</span></div>' +
+            '<div class="sr-metric-div"></div>' +
+            '<div class="sr-metric"><span class="sr-metric-num">3</span><span class="sr-metric-lbl">Categories</span></div>';
+        if (spTag) { spTag.textContent = 'FLAGSHIP • 102 HP'; spTag.style.background = '#EA580C'; }
+        if (spImg) { spImg.src = 'images/fieldking/fk_swades_harvester.png'; spImg.alt = 'Fieldking Swades Combine Harvester'; }
+        if (spName) spName.textContent = 'Swades Combine Harvester';
+        if (spSpec) spSpec.textContent = '2.2 m Cutter • HST • 1400 L Tank';
+        if (searchEl) searchEl.placeholder = 'Search implement (e.g. Maxx, Baler, Plough, Swades)...';
+        if (chipsWrap) {
+            chipsWrap.innerHTML =
+                '<button type="button" class="sr-chip fk-active" data-filter="all">All</button>' +
+                '<button type="button" class="sr-chip" data-filter="Tillage">Tillage</button>' +
+                '<button type="button" class="sr-chip" data-filter="Harvesting">Harvesting</button>' +
+                '<button type="button" class="sr-chip" data-filter="Post-Harvest">Post-Harvest</button>';
+        }
+        if (sortEl) {
+            sortEl.innerHTML =
+                '<option value="hp-desc">Power: High &rarr; Low</option>' +
+                '<option value="hp-asc">Power: Low &rarr; High</option>' +
+                '<option value="weight-desc">Weight</option>';
+        }
+    } else {
+        if (kicker) kicker.innerHTML = '<span class="kicker-dot"></span>Authorized Swaraj Dealership &bull; Gondia';
+        if (title) title.innerHTML = 'The Complete<br>Swaraj Lineup.';
+        if (sub) sub.textContent = 'Browse, filter, and compare all 23 tractors — from agile 15 HP orchard specialists to 65 HP flagship workhorses.';
+        if (metrics) metrics.innerHTML =
+            '<div class="sr-metric"><span class="sr-metric-num">' + tractorModels.length + '</span><span class="sr-metric-lbl">Models</span></div>' +
+            '<div class="sr-metric-div"></div>' +
+            '<div class="sr-metric"><span class="sr-metric-num">15–65 HP</span><span class="sr-metric-lbl">Power Range</span></div>' +
+            '<div class="sr-metric-div"></div>' +
+            '<div class="sr-metric"><span class="sr-metric-num">4WD / 2WD</span><span class="sr-metric-lbl">Drivetrains</span></div>';
+        if (spTag) { spTag.textContent = 'FLAGSHIP • 65 HP'; spTag.style.background = ''; }
+        if (spImg) { spImg.src = 'images/tractors/tractor13.png'; spImg.alt = 'Swaraj 969 FE'; }
+        if (spName) spName.textContent = 'Swaraj 969 FE';
+        if (spSpec) spSpec.textContent = '3478 cc • 2200 kgf Lift • 3 Cyl';
+        if (searchEl) searchEl.placeholder = 'Search model (e.g. 744, XT, Target, 4WD)...';
+        if (chipsWrap) {
+            chipsWrap.innerHTML =
+                '<button type="button" class="sr-chip active" data-filter="all">All</button>' +
+                '<button type="button" class="sr-chip" data-filter="compact">Compact (&le;29 HP)</button>' +
+                '<button type="button" class="sr-chip" data-filter="utility">Utility (35–45 HP)</button>' +
+                '<button type="button" class="sr-chip" data-filter="heavy">Heavy Duty (48+ HP)</button>' +
+                '<button type="button" class="sr-chip" data-filter="4wd">4WD / 4x4</button>';
+        }
+        if (sortEl) {
+            sortEl.innerHTML =
+                '<option value="hp-desc">HP: High &rarr; Low</option>' +
+                '<option value="hp-asc">HP: Low &rarr; High</option>' +
+                '<option value="lift-desc">Lift Capacity</option>' +
+                '<option value="weight-desc">Weight</option>';
+        }
+    }
+    bindFilterChipClicks();
+}
+
+function bindFilterChipClicks() {
+    var isFk = showroomState.brand === 'fieldking';
+    document.querySelectorAll('#sr-filter-chips .sr-chip').forEach(function(chip) {
+        chip.addEventListener('click', function() {
+            document.querySelectorAll('#sr-filter-chips .sr-chip').forEach(function(c) {
+                c.classList.remove('active', 'fk-active');
+            });
+            chip.classList.add(isFk ? 'fk-active' : 'active');
+            showroomState.filter = chip.getAttribute('data-filter');
+            renderTractors();
+        });
+    });
+}
+
+function setShowroomBrand(brand) {
+    showroomState.brand = brand === 'fieldking' ? 'fieldking' : 'swaraj';
+    showroomState.search = '';
+    showroomState.filter = 'all';
+    showroomState.sort = 'hp-desc';
+    var searchEl = document.getElementById('sr-search');
+    if (searchEl) searchEl.value = '';
+    updateShowroomBrandChrome();
+    renderTractors();
+}
+
 function bindShowroomControls() {
     if (showroomState.bound) return;
     showroomState.bound = true;
+
+    var swBtn = document.getElementById('sr-brand-swaraj');
+    var fkBtn = document.getElementById('sr-brand-fieldking');
+    if (swBtn) swBtn.addEventListener('click', function() { setShowroomBrand('swaraj'); });
+    if (fkBtn) fkBtn.addEventListener('click', function() { setShowroomBrand('fieldking'); });
 
     var searchEl = document.getElementById('sr-search');
     if (searchEl) {
@@ -455,14 +700,7 @@ function bindShowroomControls() {
         });
     }
 
-    document.querySelectorAll('#sr-filter-chips .sr-chip').forEach(function(chip) {
-        chip.addEventListener('click', function() {
-            document.querySelectorAll('#sr-filter-chips .sr-chip').forEach(function(c) { c.classList.remove('active'); });
-            chip.classList.add('active');
-            showroomState.filter = chip.getAttribute('data-filter');
-            renderTractors();
-        });
-    });
+    bindFilterChipClicks();
 
     var sortEl = document.getElementById('sr-sort');
     if (sortEl) {
@@ -492,8 +730,12 @@ function bindShowroomControls() {
     var spotlight = document.getElementById('sr-flagship-spotlight');
     if (spotlight) {
         var openFlagship = function() {
-            var flagship = tractorModels.find(function(t) { return t.name === 'SWARAJ 969 FE'; }) || tractorModels[0];
-            if (flagship) openTractorModalByData(flagship);
+            if (showroomState.brand === 'fieldking') {
+                openImplementModalByData(fieldkingModels[0]);
+            } else {
+                var flagship = tractorModels.find(function(t) { return t.name === 'SWARAJ 969 FE'; }) || tractorModels[0];
+                if (flagship) openTractorModalByData(flagship);
+            }
         };
         spotlight.addEventListener('click', openFlagship);
         spotlight.addEventListener('keydown', function(e) {
@@ -510,16 +752,85 @@ function resetShowroomFilters() {
     if (searchEl) searchEl.value = '';
     var sortEl = document.getElementById('sr-sort');
     if (sortEl) sortEl.value = 'hp-desc';
+    var isFk = showroomState.brand === 'fieldking';
     document.querySelectorAll('#sr-filter-chips .sr-chip').forEach(function(c) {
-        c.classList.toggle('active', c.getAttribute('data-filter') === 'all');
+        var isAll = c.getAttribute('data-filter') === 'all';
+        c.classList.remove('active', 'fk-active');
+        if (isAll) c.classList.add(isFk ? 'fk-active' : 'active');
     });
     renderTractors();
+}
+
+function renderFieldkingGrid(grid) {
+    var filtered = fieldkingModels.filter(function(item) {
+        if (showroomState.filter !== 'all' && item.category !== showroomState.filter) return false;
+        if (showroomState.search) {
+            var hay = (item.name + ' ' + item.category + ' ' + item.hp + ' ' + item.bestFor + ' ' + item.elements).toLowerCase();
+            if (!hay.includes(showroomState.search)) return false;
+        }
+        return true;
+    });
+
+    filtered.sort(function(a, b) {
+        if (showroomState.sort === 'hp-asc') return a.hpSort - b.hpSort;
+        if (showroomState.sort === 'weight-desc') return b.weightSort - a.weightSort;
+        return b.hpSort - a.hpSort;
+    });
+
+    var resText = document.getElementById('sr-results-text');
+    if (resText) resText.textContent = 'Showing ' + filtered.length + ' of ' + fieldkingModels.length + ' Fieldking implements';
+
+    grid.innerHTML = '';
+    grid.className = showroomState.view === 'zigzag' ? 'tractor-zigzag' : 'tractor-grid-modern';
+
+    if (filtered.length === 0) {
+        grid.innerHTML = '<div class="sr-empty"><h3>No matching implements</h3><p>Try a different keyword or reset your category filter.</p><button type="button" class="btn primary-btn" onclick="resetShowroomFilters()">Reset Filters</button></div>';
+        return;
+    }
+
+    filtered.forEach(function(item, index) {
+        var card = document.createElement('div');
+        card.className = 'sr-card fk-card' + (showroomState.view === 'zigzag' ? (index % 2 === 0 ? ' zigzag-left' : ' zigzag-right') : '');
+        card.innerHTML =
+            '<div class="sr-card-stage">' +
+                '<div class="sr-card-badges">' +
+                    '<span class="sr-badge-hp fk-hp">' + item.hp + '</span>' +
+                    '<span class="sr-badge-drive fk-cat">' + item.category + '</span>' +
+                '</div>' +
+                '<img src="' + item.img + '" alt="' + item.name + '" class="sr-card-img" loading="lazy">' +
+            '</div>' +
+            '<div class="sr-card-body">' +
+                '<h3 class="sr-card-title">' + item.name + '</h3>' +
+                '<div class="sr-mini-specs">' +
+                    '<div class="sr-spec-cell"><span class="sr-spec-k">Width / Size</span><span class="sr-spec-v">' + item.width + '</span></div>' +
+                    '<div class="sr-spec-cell"><span class="sr-spec-k">Key Build</span><span class="sr-spec-v">' + item.elements + '</span></div>' +
+                    '<div class="sr-spec-cell"><span class="sr-spec-k">Mechanism</span><span class="sr-spec-v">' + item.drive + '</span></div>' +
+                    '<div class="sr-spec-cell"><span class="sr-spec-k">Weight</span><span class="sr-spec-v">' + item.weight + '</span></div>' +
+                '</div>' +
+                '<div class="sr-card-foot">' +
+                    '<span class="sr-card-rpm">' + item.category + '</span>' +
+                    '<span>View Specs &rarr;</span>' +
+                '</div>' +
+            '</div>';
+        card.onclick = function() { openImplementModalByData(item); };
+        grid.appendChild(card);
+    });
 }
 
 function renderTractors() {
     bindShowroomControls();
     const grid = document.getElementById('tractor-grid');
     if (!grid) return;
+
+    var swCount = document.getElementById('sr-count-swaraj');
+    var fkCount = document.getElementById('sr-count-fieldking');
+    if (swCount) swCount.textContent = String(tractorModels.length);
+    if (fkCount) fkCount.textContent = String(fieldkingModels.length);
+
+    if (showroomState.brand === 'fieldking') {
+        renderFieldkingGrid(grid);
+        return;
+    }
 
     var statCount = document.getElementById('sr-stat-count');
     if (statCount) statCount.textContent = String(tractorModels.length);
@@ -586,6 +897,38 @@ function renderTractors() {
         card.onclick = function() { openTractorModalByData(tractor); };
         grid.appendChild(card);
     });
+}
+
+function openImplementModalByData(item) {
+    var imgEl = document.getElementById('modal-tractor-img');
+    if (imgEl) { imgEl.src = item.img; imgEl.alt = item.name; }
+    document.getElementById('modal-tractor-name').textContent = item.name;
+    var badge = document.getElementById('modal-hp-badge');
+    if (badge) { badge.textContent = 'FIELDKING • ' + item.category.toUpperCase(); badge.style.background = '#EA580C'; }
+    var driveBadge = document.getElementById('modal-drive-badge');
+    if (driveBadge) { driveBadge.textContent = item.hp; driveBadge.className = 'tractor-drive-badge'; }
+
+    var labels = ['Power Requirement', 'Working Width / Size', 'Key Components', 'Drive / Mechanism', 'Approx. Weight', 'Ideal Application'];
+    ['spec-lbl-1', 'spec-lbl-2', 'spec-lbl-3', 'spec-lbl-4', 'spec-lbl-5', 'spec-lbl-6'].forEach(function(id, i) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = labels[i];
+    });
+    document.getElementById('modal-hp').textContent = item.hp;
+    document.getElementById('modal-cc').textContent = item.width;
+    document.getElementById('modal-cylinders').textContent = item.elements;
+    document.getElementById('modal-rpm').textContent = item.drive;
+    document.getElementById('modal-lifting').textContent = item.weight;
+    document.getElementById('modal-weight').textContent = item.bestFor;
+
+    var tabBar = document.querySelector('.tractor-modal-tabs');
+    if (tabBar) tabBar.style.display = 'none';
+    document.getElementById('modal-panel-specs').style.display = 'block';
+    document.getElementById('modal-panel-compare').style.display = 'none';
+    var card = document.getElementById('tractor-modal-card');
+    if (card) card.classList.remove('compare-wide');
+
+    document.getElementById('tractor-modal').style.display = 'flex';
+    document.getElementById('tractor-modal').classList.add('active');
 }
 
 const COMPETITOR_BY_HP = {
@@ -949,9 +1292,16 @@ function openTractorModalByData(tractor) {
         imgEl.src = tractor.img;
         imgEl.alt = tractor.name;
     }
+    var tabBar = document.querySelector('.tractor-modal-tabs');
+    if (tabBar) tabBar.style.display = 'inline-flex';
+    var trLabels = ['HP Category', 'Engine Capacity', 'Cylinders', 'Rated RPM', 'Lifting Capacity', 'Weight'];
+    ['spec-lbl-1', 'spec-lbl-2', 'spec-lbl-3', 'spec-lbl-4', 'spec-lbl-5', 'spec-lbl-6'].forEach(function(id, i) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = trLabels[i];
+    });
     document.getElementById('modal-tractor-name').textContent = tractor.name;
     var badge = document.getElementById('modal-hp-badge');
-    if (badge) badge.textContent = tractor.hp.toUpperCase() + ' CATEGORY';
+    if (badge) { badge.textContent = tractor.hp.toUpperCase() + ' CATEGORY'; badge.style.background = ''; }
     var driveBadge = document.getElementById('modal-drive-badge');
     if (driveBadge) {
         driveBadge.textContent = drive;
@@ -3306,4 +3656,4 @@ function printAcctVoucher(voucherId) {
 
 // Init
 initLogin();
-// Force Vercel deployment (v24)
+// Force Vercel deployment (v25)

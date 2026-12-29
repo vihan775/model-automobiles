@@ -16,7 +16,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="styles.css?v=24">
+    <link rel="stylesheet" href="styles.css?v=25">
 
     <!-- Google Translate Script -->
     <script type="text/javascript">
@@ -261,19 +261,33 @@
                     <img src="images/farm_part5.jpg" alt="">
                 </div>
                 <div class="showroom-inner">
+                <!-- Brand Switcher: Swaraj Tractors | Fieldking Implements -->
+                <div class="sr-brand-switcher" role="tablist" aria-label="Product Brand">
+                    <button type="button" class="sr-brand-btn active" id="sr-brand-swaraj" role="tab" aria-selected="true">
+                        <span class="sr-brand-dot swaraj"></span>
+                        <span>Swaraj Tractors</span>
+                        <span class="sr-brand-count" id="sr-count-swaraj">23</span>
+                    </button>
+                    <button type="button" class="sr-brand-btn" id="sr-brand-fieldking" role="tab" aria-selected="false">
+                        <span class="sr-brand-dot fieldking"></span>
+                        <span>Fieldking Implements</span>
+                        <span class="sr-brand-count" id="sr-count-fieldking">10</span>
+                    </button>
+                </div>
+
                 <!-- Cinematic Showroom Hero -->
                 <div class="sr-hero">
                     <div class="sr-hero-bg" style="background-image: url('images/farm_part1.jpg');"></div>
                     <div class="sr-hero-scrim"></div>
                     <div class="sr-hero-content">
                         <div class="sr-hero-left">
-                            <span class="hero-kicker">
+                            <span class="hero-kicker" id="sr-hero-kicker">
                                 <span class="kicker-dot"></span>
                                 Authorized Swaraj Dealership &bull; Gondia
                             </span>
-                            <h2 class="sr-hero-title">The Complete<br>Swaraj Lineup.</h2>
-                            <p class="sr-hero-sub">Browse, filter, and compare all 23 tractors — from agile 15 HP orchard specialists to 65 HP flagship workhorses.</p>
-                            <div class="sr-hero-metrics">
+                            <h2 class="sr-hero-title" id="sr-hero-title">The Complete<br>Swaraj Lineup.</h2>
+                            <p class="sr-hero-sub" id="sr-hero-sub">Browse, filter, and compare all 23 tractors — from agile 15 HP orchard specialists to 65 HP flagship workhorses.</p>
+                            <div class="sr-hero-metrics" id="sr-hero-metrics">
                                 <div class="sr-metric">
                                     <span class="sr-metric-num" id="sr-stat-count">23</span>
                                     <span class="sr-metric-lbl">Models</span>
@@ -290,14 +304,14 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="sr-spotlight" id="sr-flagship-spotlight" role="button" tabindex="0" aria-label="View Swaraj 969 FE Flagship Specifications">
+                        <div class="sr-spotlight" id="sr-flagship-spotlight" role="button" tabindex="0" aria-label="View flagship specifications">
                             <div class="sr-spotlight-glow"></div>
-                            <span class="sr-spotlight-tag">FLAGSHIP &bull; 65 HP</span>
-                            <img src="images/tractors/tractor13.png" alt="Swaraj 969 FE" class="sr-spotlight-img">
+                            <span class="sr-spotlight-tag" id="sr-spotlight-tag">FLAGSHIP &bull; 65 HP</span>
+                            <img src="images/tractors/tractor13.png" alt="Swaraj 969 FE" class="sr-spotlight-img" id="sr-spotlight-img">
                             <div class="sr-spotlight-meta">
                                 <div>
-                                    <div class="sr-spotlight-name">Swaraj 969 FE</div>
-                                    <div class="sr-spotlight-spec">3478 cc &bull; 2200 kgf Lift &bull; 3 Cyl</div>
+                                    <div class="sr-spotlight-name" id="sr-spotlight-name">Swaraj 969 FE</div>
+                                    <div class="sr-spotlight-spec" id="sr-spotlight-spec">3478 cc &bull; 2200 kgf Lift &bull; 3 Cyl</div>
                                 </div>
                                 <span class="sr-spotlight-cta">Specs &rarr;</span>
                             </div>
@@ -1659,12 +1673,12 @@
             </div>
             <div id="modal-panel-specs">
                 <div class="tractor-specs-grid">
-                    <div class="spec-tile"><span class="spec-label">HP Category</span><span class="spec-val" id="modal-hp"></span></div>
-                    <div class="spec-tile"><span class="spec-label">Engine Capacity</span><span class="spec-val" id="modal-cc"></span></div>
-                    <div class="spec-tile"><span class="spec-label">Cylinders</span><span class="spec-val" id="modal-cylinders"></span></div>
-                    <div class="spec-tile"><span class="spec-label">Rated RPM</span><span class="spec-val" id="modal-rpm"></span></div>
-                    <div class="spec-tile"><span class="spec-label">Lifting Capacity</span><span class="spec-val" id="modal-lifting"></span></div>
-                    <div class="spec-tile"><span class="spec-label">Weight</span><span class="spec-val" id="modal-weight"></span></div>
+                    <div class="spec-tile"><span class="spec-label" id="spec-lbl-1">HP Category</span><span class="spec-val" id="modal-hp"></span></div>
+                    <div class="spec-tile"><span class="spec-label" id="spec-lbl-2">Engine Capacity</span><span class="spec-val" id="modal-cc"></span></div>
+                    <div class="spec-tile"><span class="spec-label" id="spec-lbl-3">Cylinders</span><span class="spec-val" id="modal-cylinders"></span></div>
+                    <div class="spec-tile"><span class="spec-label" id="spec-lbl-4">Rated RPM</span><span class="spec-val" id="modal-rpm"></span></div>
+                    <div class="spec-tile"><span class="spec-label" id="spec-lbl-5">Lifting Capacity</span><span class="spec-val" id="modal-lifting"></span></div>
+                    <div class="spec-tile"><span class="spec-label" id="spec-lbl-6">Weight</span><span class="spec-val" id="modal-weight"></span></div>
                 </div>
             </div>
             <div id="modal-panel-compare" style="display: none;">
@@ -1677,6 +1691,6 @@
         </div>
     </div>
 
-    <script src="app.js?v=24"></script>
+    <script src="app.js?v=25"></script>
 </body>
 </html>
