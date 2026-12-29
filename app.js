@@ -899,7 +899,292 @@ function renderTractors() {
     });
 }
 
+const FIELDKING_COMPETITORS = {
+    "Fieldking Swades Combine Harvester": {
+        customerVerdict: "Fieldking Swades (102 HP) pairs wide rubber crawler tracks, a 2.2 m cutter bar, and Hydrostatic (HST) drive with a huge 1400 L grain tank — built for fast, low-sinking paddy & multi-crop harvesting.",
+        ownerVerdict: "Strong value in the 102 HP track harvester segment. Shaktiman Paddy Master & Kartar/Preet track harvesters are trusted locally for spare availability; Mahindra dominates tractor-mounted combines.",
+        rivals: [
+            { brand: "Mahindra", model: "Arjun 605 Multi-Crop Harvester", hp: "57–60 HP", width: "Tractor-Mounted", build: "Wheel / Track Mount", weight: "Tractor Dependent",
+              ownerPros: ["Lower cost if buyer already owns a 57+ HP tractor", "Strong Mahindra service & finance ecosystem", "Works in dry & wet multi-crop fields"],
+              ownerCons: ["Slower output vs dedicated 102 HP Swades HST", "Ties up the main tractor during peak harvest"],
+              customerPros: ["Uses an existing Mahindra tractor chassis"],
+              customerCons: ["Far less dedicated power than 102 HP Swades", "Locks up your tractor during peak harvest season", "Slower field coverage & smaller grain tank capacity", "Less effortless than self-propelled Hydrostatic (HST) tracks"] },
+            { brand: "Shaktiman", model: "Paddy Master 3776", hp: "76–88 HP", width: "2.0–2.2 m Cutter", build: "Rubber Crawler Tracks", weight: "Track Type",
+              ownerPros: ["Specialized for muddy/waterlogged paddy", "Strong Gujarat/Maharashtra dealer backing", "Reliable threshing drum design"],
+              ownerCons: ["Higher price & less power than 102 HP Swades", "Primarily paddy-focused vs multi-crop Swades"],
+              customerPros: ["Built specifically for muddy paddy fields"],
+              customerCons: ["Lower engine power headroom than 102 HP Swades", "Higher upfront cost for specialized paddy setup", "Less flexible across wheat, maize & soybean crops", "Smaller grain hopper forces more unloading stops"] },
+            { brand: "Preet / Kartar", model: "Track Multi-Crop Combine", hp: "75–100 HP", width: "2.0–2.2 m Cutter", build: "Multi-Crop Track", weight: "Track Type",
+              ownerPros: ["Established Indian combine harvester brands", "Good rural mechanic familiarity", "Wide spares availability across regions"],
+              ownerCons: ["Heavier design & older controls on base trims", "Less refined HST ergonomics than Swades"],
+              customerPros: ["Familiar conventional combine layout"],
+              customerCons: ["Older mechanical controls vs Swades smooth HST", "Heavier build compacts soft paddy soil more", "More frequent routine belt & bearing adjustments", "Higher downtime risk during tight harvest windows"] }
+        ]
+    },
+    "Fieldking Track Combine (FKCH-2200)": {
+        customerVerdict: "FKCH-2200 delivers ≤20 kPa ultra-low ground pressure, 500–550 mm wide tracks, and 350 mm arched ground clearance so you keep harvesting smoothly in deep wet mud.",
+        ownerVerdict: "Competitive 88–102 HP track harvester priced well below imported brands. Compare honestly against Shaktiman Paddy Master & Mahindra multi-crop harvesters on local spares & service turnaround.",
+        rivals: [
+            { brand: "Mahindra", model: "Multi-Crop Combine", hp: "57–75 HP", width: "Tractor-Mounted", build: "Multi-Crop Drum", weight: "Tractor Dependent",
+              ownerPros: ["Easy Mahindra financing & dealer reach", "Good multi-crop grain cleaning", "Accessible servicing network"],
+              ownerCons: ["Less flotation in deep waterlogged fields", "Lower throughput than dedicated FKCH-2200"],
+              customerPros: ["Wide Mahindra dealer footprint"],
+              customerCons: ["Cannot match FKCH-2200’s ≤20 kPa wide-track mud flotation", "Lower hourly acreage than a 2.2 m track combine", "Requires a dedicated high-HP tractor attached", "More grain loss in heavily lodged wet paddy"] },
+            { brand: "Shaktiman", model: "Paddy Master 3776", hp: "76–88 HP", width: "2.0–2.2 m Cutter", build: "Crawler Track", weight: "Track Type",
+              ownerPros: ["Strong paddy performance & reliability", "Trusted national implement brand", "Well-designed mud traction"],
+              ownerCons: ["Limited multi-crop flexibility on base trim", "Spares can be pricier"],
+              customerPros: ["Good wet-field crawler traction"],
+              customerCons: ["Less power ceiling than FKCH-2200’s 88–102 HP range", "Higher ownership & spare-parts cost", "Tighter crop versatility outside paddy", "Lower arched ground clearance on bund crossings"] },
+            { brand: "Dasmesh / Sonalika", model: "Multi-Crop Track Combine", hp: "80–100 HP", width: "2.0–2.2 m Cutter", build: "Heavy Steel Track", weight: "Track Type",
+              ownerPros: ["Competitive pricing & rugged frame", "Good local Punjab/Central India spares", "Proven harvesting output"],
+              ownerCons: ["Bulkier chassis & higher fuel consumption", "Less polished operator ergonomics"],
+              customerPros: ["Rugged traditional sheet-metal frame"],
+              customerCons: ["Higher ground pressure sinks more in deep mud", "Slightly thirstier fuel burn per acre harvested", "More operator vibration over 10-hour shifts", "Less modern compact maneuverability than FKCH-2200"] }
+        ]
+    },
+    "Fieldking Termivator Gold Rotary Tiller": {
+        customerVerdict: "Termivator Gold combines Boron Steel blades (36–54), a semi-automatic dual-speed gearbox with lever shift, and heavy oil-bath gear drive for longer life and finer seedbeds.",
+        ownerVerdict: "Top-tier rival to Shaktiman Champion & Mahindra Gyrovator ZLX+. Shaktiman holds stronger brand recall in Maharashtra, so demo Fieldking’s lever-shift gearbox & heavy 465–555 kg build side by side.",
+        rivals: [
+            { brand: "Mahindra", model: "Gyrovator ZLX+ (5–7 ft)", hp: "40–65 HP", width: "150–205 cm", build: "36–54 Blades", weight: "380–430 kg",
+              ownerPros: ["Strong Mahindra warranty & finance tie-ups", "Lighter weight eases tractor load", "Popular resale with Mahindra owners"],
+              ownerCons: ["Lighter 380–430 kg vs Termivator 465–555 kg", "Higher brand markup on some variants"],
+              customerPros: ["Widely sold at Mahindra tractor outlets"],
+              customerCons: ["Lighter body (380–430 kg) skips more on hard black soil", "Lacks Fieldking’s heavy 465–555 kg soil penetration", "Fewer heavy-duty dual-speed lever-shift features", "Higher sticker price on comparable ZLX+ sizes"] },
+            { brand: "Shaktiman", model: "Champion / U-Series", hp: "45–70 HP", width: "150–210 cm", build: "36–54 Boron Blades", weight: "440–540 kg",
+              ownerPros: ["Market leader with huge resale demand", "Excellent boron blade & oil-bath durability", "Parts available in almost every town"],
+              ownerCons: ["Usually ₹10k–₹20k pricier than Fieldking", "Longer waiting periods in peak season"],
+              customerPros: ["Established national rotavator name"],
+              customerCons: ["Higher purchase price than Termivator Gold", "Peak-season delivery waitlists in Gondia region", "No decisive tillage depth advantage over Fieldking", "Brand premium increases replacement part prices"] },
+            { brand: "Field Gem / GeM-Spec", model: "Heavy Multi-Speed Rotavator", hp: "40–65 HP", width: "150–210 cm", build: "36–54 Blades", weight: "400–480 kg",
+              ownerPros: ["Competitive tender/subsidy pricing on GeM", "Standard FMTTI-tested build options", "Good budget choice for institutional buyers"],
+              ownerCons: ["Weaker private dealership service network", "Lower resale & gearbox refinement vs Fieldking"],
+              customerPros: ["Low tender-focused entry pricing"],
+              customerCons: ["Limited local dealer after-sales support & warranty speed", "Lighter steel & seal quality in wet puddling conditions", "Weaker resale value compared to Fieldking Gold", "Less refined gearbox noise and oil-bath sealing"] }
+        ]
+    },
+    "Fieldking Maxx Gold Rotary Tiller": {
+        customerVerdict: "Maxx Gold is engineered for fuel efficiency — helical Boron Steel blade layout cuts tractor load while delivering crisp 7-inch deep pulverization with a multi-speed gear drive.",
+        ownerVerdict: "Direct head-to-head with Mahindra Gyrovator ZLX & Shaktiman Regular/Semi Champion. Emphasize Fieldking’s helical blade spacing, oil-bath gears, and competitive dealership pricing.",
+        rivals: [
+            { brand: "Mahindra", model: "Gyrovator ZLX (4–6.5 ft)", hp: "35–60 HP", width: "125–205 cm", build: "30–54 Blades", weight: "320–420 kg",
+              ownerPros: ["Lightweight & very frugal on diesel", "Backed by Mahindra’s dealer footprint", "Easy bundled tractor+implement loans"],
+              ownerCons: ["Lighter 320–420 kg vs Maxx Gold 375–465 kg", "Less aggressive in tough dry stubble"],
+              customerPros: ["Easy financing with Mahindra tractors"],
+              customerCons: ["Lighter frame bounces more in tough hard-pan soil", "Lower soil weight penetration vs Maxx Gold", "Higher branded spare-part costs", "Standard blade layout puts slightly more kickback on hard soil"] },
+            { brand: "Shaktiman", model: "Regular / Semi Champion", hp: "35–60 HP", width: "125–200 cm", build: "30–48 Boron Blades", weight: "365–455 kg",
+              ownerPros: ["Best-in-class rural resale & recognition", "Proven multi-speed reliability", "Universal blade/seal availability"],
+              ownerCons: ["Noticeably higher price vs Maxx Gold", "Higher OEM parts cost"],
+              customerPros: ["Well-known rotavator brand"],
+              customerCons: ["Costs more upfront without deeper 7\" tillage gain", "Costlier branded replacement blades & gears", "Higher peak-season stock wait times", "Little real-world diesel savings vs Maxx Gold helical rotor"] },
+            { brand: "Field Gem / GeM-Spec", model: "Standard Rotary Tiller", hp: "35–55 HP", width: "125–180 cm", build: "30–42 Blades", weight: "330–400 kg",
+              ownerPros: ["Budget-friendly subsidy/GeM compliance", "Meets basic BIS/Q-ID specifications", "Simple parts for light soil"],
+              ownerCons: ["Shorter seal/bearing life in heavy mud", "Minimal after-sales network locally"],
+              customerPros: ["Low initial price tag"],
+              customerCons: ["Higher risk of side-gear oil leaks in wet paddy fields", "Shorter blade & bearing life on stony terrain", "Poor resale value & limited local spare stock", "Higher vibration stresses tractor PTO shaft"] }
+        ]
+    },
+    "Fieldking Rotary Disc Harrow (7 Disc)": {
+        customerVerdict: "Fieldking’s PTO-driven Rotary Disc Harrow uses 7 heavy-duty 24\" boron steel discs in an oil-bath gear drive — crushing stubborn clods and puddling wet paddy far faster than pulled harrows.",
+        ownerVerdict: "Few rivals match a true PTO-driven 7-disc rotary harrow locally. Compare honestly against Shaktiman Power Harrow & Mahindra standard trailed disc harrows.",
+        rivals: [
+            { brand: "Mahindra", model: "Mounted / Trailed Disc Harrow", hp: "45–70 HP", width: "12–16 Disc (Pulled)", build: "Non-PTO Passive Discs", weight: "400–550 kg",
+              ownerPros: ["Simple no-gearbox design with low upkeep", "Good for large open dry fields", "Strong Mahindra dealer availability"],
+              ownerCons: ["Requires more tractor drawbar pull & extra passes", "Cannot match active PTO clod-chopping or puddling"],
+              customerPros: ["Simple pulled frame with no PTO shaft"],
+              customerCons: ["Needs 2–3 extra passes on stubborn clods vs PTO Fieldking", "Burns more diesel via wheel-slip drag in wet fields", "Weaker paddy puddling & residue mixing", "Less compact turning at field corners"] },
+            { brand: "Shaktiman", model: "Power Harrow", hp: "45–65 HP", width: "1.5–2.0 m", build: "Vertical Counter-Tines", weight: "500–650 kg",
+              ownerPros: ["Preserves deep soil moisture without inverting", "Excellent fine seedbed finish", "Strong engineering & warranty"],
+              ownerCons: ["Costs significantly more than rotary disc harrow", "Slower in heavy paddy mud & root trash"],
+              customerPros: ["Fine dry seedbed leveling finish"],
+              customerCons: ["Much higher purchase & blade-set price", "Less effective at slicing tough wet stubble & mud", "Higher PTO power demand on rocky soil", "Specialized vertical-gearbox spares cost more"] },
+            { brand: "Local / GeM-Spec", model: "Passive Disc Harrow", hp: "45–65 HP", width: "6–14 Disc", build: "Standard Carbon Discs", weight: "380–520 kg",
+              ownerPros: ["Lower upfront cost for simple dry farms", "Easy local welding/repairs", "Widely available under subsidy schemes"],
+              ownerCons: ["No PTO-powered active rotation", "Softer discs wear out faster than boron steel"],
+              customerPros: ["Lower initial purchase cost"],
+              customerCons: ["Lacks active PTO cutting & puddling efficiency", "Standard steel discs dull & chip faster than boron steel", "Weak bearing sealing causes rapid wear in wet mud", "Poor resale value & zero factory precision balancing"] }
+        ]
+    },
+    "Fieldking Hydraulic Reversible MB Plough": {
+        customerVerdict: "Fieldking’s 2-Bottom Hydraulic Reversible MB Plough flips smoothly via a double-acting hydraulic cylinder, cutting hard black soil cleanly with wear-resistant share points and high trash clearance.",
+        ownerVerdict: "Strong rival to Mahindra Dharti Mitra & Shaktiman 2-Bottom Reversible MB Plough. Emphasize Fieldking’s heavy 415–590 kg frame, turnover axle strength, and competitive Gondia pricing.",
+        rivals: [
+            { brand: "Mahindra", model: "Dharti Mitra 2-Bottom MB Plough", hp: "42–60 HP", width: "600–1000 mm", build: "2 Furrow Reversible", weight: "350–450 kg",
+              ownerPros: ["Lighter 42+ HP compatibility", "Easy bundled finance & dealer support", "Reliable wear-resistant mouldboards"],
+              ownerCons: ["Lighter frame than Fieldking Maxx heavy variant", "Narrower maximum working width"],
+              customerPros: ["Works well on 42–50 HP tractors"],
+              customerCons: ["Lighter frame penetrates less in baked black cotton soil", "Narrower furrow coverage slows acres-per-day output", "Smaller hydraulic turnover clearance for heavy trash", "Higher branded spare share-point costs"] },
+            { brand: "Shaktiman", model: "2-Bottom Reversible MB Plough", hp: "50–75 HP", width: "700–1200 mm", build: "2 Furrow Hydraulic", weight: "430–560 kg",
+              ownerPros: ["Very strong structural frame & resale", "Smooth hydraulic flip mechanism", "Trusted nationwide parts supply"],
+              ownerCons: ["Higher price tag than Fieldking", "Needs minimum 50+ HP for peak performance"],
+              customerPros: ["Heavy-duty hydraulic flip frame"],
+              customerCons: ["Higher purchase price than Fieldking MB Plough", "Requires pricier shares & replacement wear plates", "Slightly heavier on 45 HP tractors during turns", "Longer delivery wait during pre-monsoon season"] },
+            { brand: "Field Gem / GeM-Spec", model: "2-Bottom Hydraulic Plough", hp: "45–65 HP", width: "650–1000 mm", build: "2 Furrow Mild/Carbon", weight: "360–460 kg",
+              ownerPros: ["Lower tender/subsidy entry price", "Simple standard reversible mechanism", "Adequate for light-to-medium soils"],
+              ownerCons: ["Lower weld & steel quality on tough black soil", "Higher risk of cylinder seal leaks & bending"],
+              customerPros: ["Low initial price under basic budgets"],
+              customerCons: ["Thinner frame risks bending on buried roots & hard soil", "Cheaper hydraulic hoses/seals leak more often", "Lower-grade share points wear down twice as fast", "Weak warranty & local parts availability"] }
+        ]
+    },
+    "Fieldking Rigid Cultivator (9 Tyne)": {
+        customerVerdict: "Fieldking’s 9-Tyne Rigid Cultivator is built with a rigid box-section frame and EN-45 forged reversible shovels — delivering straight-line tracking and durability in tough hard soil.",
+        ownerVerdict: "Cultivators are price-sensitive against local fabricators. Lean on Fieldking’s EN-45 steel, uniform bolt-on geometry, brand warranty, and easy subsidy/GeM compliance.",
+        rivals: [
+            { brand: "Mahindra", model: "9-Tyne Rigid Cultivator", hp: "35–50 HP", width: "~1800 mm", build: "9 Rigid Tynes", weight: "190–230 kg",
+              ownerPros: ["Easy Mahindra dealership availability", "Good brand trust & resale", "Works smoothly with 35–50 HP tractors"],
+              ownerCons: ["Branded price markup vs Fieldking", "Similar core specs with fewer heavy frame trims"],
+              customerPros: ["Backed by Mahindra showroom network"],
+              customerCons: ["Higher branded price for matching 9-tyne specs", "Less heavy-duty frame option for rocky soil", "Higher OEM replacement shovel pricing", "Limited specialized heavy-duty Dabangg-style variants"] },
+            { brand: "Shaktiman / Landforce", model: "9-Tyne Rigid / Spring", hp: "35–55 HP", width: "1800–1900 mm", build: "9 Forged Tynes", weight: "200–250 kg",
+              ownerPros: ["Strong build quality & steel grade", "Widely available spring & rigid options", "Trusted agricultural implement brand"],
+              ownerCons: ["Slightly costlier than local/Fieldking base trims", "Stock varies across small towns"],
+              customerPros: ["Good steel quality and finish"],
+              customerCons: ["Higher purchase price than Fieldking 9-Tyne", "Longer lead time for exact shovel replacements", "Heavier spring trims add unnecessary cost for clear soil", "Minimal real-world depth edge over Fieldking"] },
+            { brand: "Local / GeM-Spec", model: "Standard 9-Tyne Cultivator", hp: "35–50 HP", width: "~1750–1820 mm", build: "9 Mild Steel Tynes", weight: "160–200 kg",
+              ownerPros: ["Cheapest upfront cost from local welders", "Instant nearby welding repairs", "Quick delivery"],
+              ownerCons: ["Inconsistent steel hardness & uneven tyne angles", "Often misses FMTTI/subsidy certification"],
+              customerPros: ["Lowest upfront purchase price"],
+              customerCons: ["Mild steel tynes bend easily in hard Gondia black soil", "Uneven welds cause tractor pull-drift & extra diesel burn", "Rapidly wearing shovels need frequent replacement", "No brand warranty, weak resale & often non-subsidy eligible"] }
+        ]
+    },
+    "Fieldking Duckfoot Cultivator (9 Tyne)": {
+        customerVerdict: "Fieldking’s Duckfoot Cultivator pairs heavy-duty rigid tynes with wide forged duckfoot sweeps — slicing deep-rooted weeds cleanly in a single pass across hard dry fields.",
+        ownerVerdict: "Strong niche implement for Vidarbha black-soil weed control. Competes mainly with Mahindra & local fabricators; emphasize precision-cut EN-45 sweeps and zero-flex frame.",
+        rivals: [
+            { brand: "Mahindra", model: "9-Tyne Sweep / Cultivator", hp: "35–55 HP", width: "~1800 mm", build: "9 Tynes (Sweep Option)", weight: "195–235 kg",
+              ownerPros: ["Strong brand reliability & finance ease", "Wide rural service reach", "Good overall steel finish"],
+              ownerCons: ["Duckfoot sweeps often sold as extra addon", "Higher cost than Fieldking standard kit"],
+              customerPros: ["Familiar Mahindra build quality"],
+              customerCons: ["Duckfoot sweeps often require extra addon purchase", "Higher total cost than factory-fitted Fieldking", "Replacement sweeps pricier via OEM channels", "Fewer heavy-duty black-soil frame configurations"] },
+            { brand: "Shaktiman / Landforce", model: "Heavy Duckfoot Cultivator", hp: "40–55 HP", width: "1800–1950 mm", build: "9 Broad Sweeps", weight: "210–255 kg",
+              ownerPros: ["Robust structural welding & paint", "Clean broad-share weed cutting", "Good longevity"],
+              ownerCons: ["Pricier than Fieldking in most districts", "Less stocked in Gondia vs standard tynes"],
+              customerPros: ["Strong heavy-duty frame welds"],
+              customerCons: ["Higher price than Fieldking Duckfoot Cultivator", "Replacement broad sweeps harder to source urgently", "Slightly heavier fuel draw on 40 HP tractors", "No meaningful weed-cutting edge over Fieldking"] },
+            { brand: "Local / GeM-Spec", model: "Fabricated Duckfoot", hp: "35–50 HP", width: "~1750 mm", build: "9 Welded Sweeps", weight: "165–205 kg",
+              ownerPros: ["Low initial price from small workshops", "Customizable tyne spacing on order", "Easy local repair"],
+              ownerCons: ["Poor sweep alignment leaves uncut weed strips", "Faster bending and blunt edges on dry soil"],
+              customerPros: ["Lowest initial sticker price"],
+              customerCons: ["Uneven sweep angles miss weeds & increase extra passes", "Softer steel blades blunt quickly in dry black soil", "Zero factory heat-treatment or structural warranty", "Poor resale value and frequent bolt-shearing downtime"] }
+        ]
+    },
+    "Fieldking Square Baler (FKSB-511)": {
+        customerVerdict: "Fieldking FKSB-511 delivers a wide 1850 mm pickup, dual automatic knotters, and clean 460×360 mm stackable rectangular bales (adjustable up to 1300 mm) for easy truck transport & high fodder value.",
+        ownerVerdict: "Strong commercial baler vs Shaktiman SBM-150/165 Plus & Maschio/Dasmesh. Highlight 35–50 HP efficiency (saving fuel vs 50–60+ HP rivals) and crisp stackable square bales.",
+        rivals: [
+            { brand: "Mahindra", model: "Round Baler (Fodder)", hp: "35–50 HP", width: "Compact Pickup", build: "Round Bale Chamber", weight: "450–600 kg",
+              ownerPros: ["Lower upfront cost & lighter weight", "Backed by Mahindra service & finance", "Simple fewer-knotter maintenance"],
+              ownerCons: ["Round bales waste ~30% truck space vs square", "Lower output per day for commercial contractors"],
+              customerPros: ["Simpler compact round-bale option"],
+              customerCons: ["Round bales stack poorly & waste costly transport space", "Lower commercial output than FKSB-511’s 1850 mm pickup", "Harder for dairy/biomass buyers to handle & stack", "Lower resale rate per ton vs tight rectangular bales"] },
+            { brand: "Shaktiman", model: "SBM-150 / 165 Plus Square", hp: "50–60+ HP", width: "1650–1850 mm", build: "Dual Knotter Square", weight: "1350–1500 kg",
+              ownerPros: ["Market leader with high contractor trust", "Strong 100–150 bales/hr capacity", "Good nationwide knotter spares"],
+              ownerCons: ["Requires 50–60+ HP tractor (higher fuel use)", "Significantly higher purchase price"],
+              customerPros: ["Popular commercial square baler"],
+              customerCons: ["Needs a bigger 50–60+ HP tractor (higher diesel bills)", "Costs substantially more upfront than FKSB-511", "Expensive knotter & pickup replacement assemblies", "Heavier machine strains smaller farm plots"] },
+            { brand: "Dasmesh / GeM-Spec", model: "Straw Square Baler", hp: "45–60 HP", width: "1650–1800 mm", build: "Standard Twine Knotter", weight: "1250–1450 kg",
+              ownerPros: ["Competitive subsidy pricing on GeM", "Widely adopted in Punjab/Haryana", "Good heavy-straw compression"],
+              ownerCons: ["Knotter mis-ties more common on uneven straw", "Slower local parts support in Vidarbha"],
+              customerPros: ["Subsidy-eligible commercial pricing"],
+              customerCons: ["Higher knotter mis-tie downtime in humid paddy straw", "Slower local spare-part availability in Gondia", "Narrower pickup misses loose edge windrows", "Higher vibration & noisier plunger assembly"] }
+        ]
+    },
+    "Fieldking Mini Round Baler (FKMRB-0850)": {
+        customerVerdict: "FKMRB-0850 runs smoothly on any 30+ HP tractor, produces easy-to-carry 15–25 kg jute-twine bales at 60–100 bales/hr, and weighs just 450 kg — turning wasted paddy straw into profit.",
+        ownerVerdict: "Ideal entry-level baler for Gondia paddy farmers & small contractors. Competes with Mahindra Round Baler & Shaktiman SRB-60; Fieldking wins on low 30+ HP requirement & eco-friendly jute twine.",
+        rivals: [
+            { brand: "Mahindra", model: "Mini / Standard Round Baler", hp: "35–50 HP", width: "Compact Pickup", build: "Twine / Net Round", weight: "500–650 kg",
+              ownerPros: ["Easy Mahindra showroom & loan support", "Solid national warranty network", "Good fodder density"],
+              ownerCons: ["Needs 35–50 HP vs Fieldking’s 30+ HP", "Higher sticker price & heavier chassis"],
+              customerPros: ["Trusted Mahindra dealer backing"],
+              customerCons: ["Needs higher 35–50 HP tractor (won’t fit 30 HP tractors)", "Heavier body compacts soft paddy fields more", "Higher purchase price & maintenance cost", "Net-wrap consumables cost more than simple jute twine"] },
+            { brand: "Shaktiman", model: "SRB-60 Round Baler", hp: "40–50 HP", width: "60 cm Chamber", build: "Heavy Round Baler", weight: "650–800 kg",
+              ownerPros: ["Very strong build & dense commercial bales", "Popular contractor resale value", "High-durability bearings & rollers"],
+              ownerCons: ["Needs 40–50 HP (cannot run on compact tractors)", "Much pricier & heavier than FKMRB-0850"],
+              customerPros: ["Heavy-duty contractor frame"],
+              customerCons: ["Requires 40–50 HP tractor & burns more diesel", "Much higher price than Fieldking Mini Round Baler", "Heavier bales & machine harder to maneuver in small plots", "Costlier replacement belts/chains & OEM spares"] },
+            { brand: "Field Gem / GeM-Spec", model: "Compact Mini Round Baler", hp: "30–40 HP", width: "65–70 cm Pickup", build: "Basic Pickup Rollers", weight: "420–480 kg",
+              ownerPros: ["Affordable subsidy entry pricing", "Lightweight for small plots", "Meets basic paddy baling norms"],
+              ownerCons: ["Higher twine jamming & roller wear", "Limited local service & warranty support"],
+              customerPros: ["Low initial price tag"],
+              customerCons: ["More frequent twine jams slow harvest output", "Weaker pickup tine springs bend on dense wet straw", "Minimal factory parts & technician support locally", "Shorter resale & roller-bearing lifespan"] }
+        ]
+    }
+};
+
+function renderFieldkingCompetitorAnalysis(item) {
+    var container = document.getElementById('modal-competitor-content');
+    if (!container) return;
+
+    var isOwner = competitorViewMode === 'owner';
+    var group = FIELDKING_COMPETITORS[item.name];
+    if (!group) {
+        container.innerHTML = '<div class="comp-verdict">No competitor profile configured for ' + escapeAnalyticsHtml(item.name) + ' yet.</div>';
+        return;
+    }
+
+    var rowsHtml = '<tr class="comp-row-swaraj">' +
+        '<td><div class="comp-model-cell"><span class="comp-brand-pill" style="background:#EA580C;">Fieldking &bull; Yours</span><strong>' + escapeAnalyticsHtml(item.name) + '</strong></div></td>' +
+        '<td>' + escapeAnalyticsHtml(item.hp) + '</td>' +
+        '<td>' + escapeAnalyticsHtml(item.width) + '</td>' +
+        '<td>' + escapeAnalyticsHtml(item.elements) + '</td>' +
+        '<td>' + escapeAnalyticsHtml(item.weight) + '</td>' +
+    '</tr>';
+
+    group.rivals.forEach(function(r) {
+        rowsHtml += '<tr>' +
+            '<td><div class="comp-model-cell"><span class="comp-brand-pill">' + escapeAnalyticsHtml(r.brand) + '</span><strong>' + escapeAnalyticsHtml(r.model) + '</strong></div></td>' +
+            '<td>' + escapeAnalyticsHtml(r.hp) + '</td>' +
+            '<td>' + escapeAnalyticsHtml(r.width) + '</td>' +
+            '<td>' + escapeAnalyticsHtml(r.build) + '</td>' +
+            '<td>' + escapeAnalyticsHtml(r.weight) + '</td>' +
+        '</tr>';
+    });
+
+    var cardsHtml = group.rivals.map(function(r) {
+        var prosList = isOwner ? r.ownerPros : r.customerPros;
+        var consList = isOwner ? r.ownerCons : r.customerCons;
+        var proHeading = isOwner ? 'Pros' : 'Key Highlight';
+        var conHeading = isOwner ? 'Cons' : 'Points to Consider';
+        return '<div class="comp-rival-card">' +
+            '<div class="comp-rival-head">' +
+                '<span class="comp-brand-pill">' + escapeAnalyticsHtml(r.brand) + '</span>' +
+                '<div class="comp-rival-name">' + escapeAnalyticsHtml(r.model) + '</div>' +
+                '<div class="comp-rival-sub">' + escapeAnalyticsHtml(r.hp) + ' &bull; ' + escapeAnalyticsHtml(r.width) + '</div>' +
+            '</div>' +
+            '<div><div class="comp-pc-label pro">' + proHeading + '</div><ul class="comp-pc-list">' + prosList.map(function(p) { return '<li>' + escapeAnalyticsHtml(p) + '</li>'; }).join('') + '</ul></div>' +
+            '<div><div class="comp-pc-label con">' + conHeading + '</div><ul class="comp-pc-list">' + consList.map(function(c) { return '<li>' + escapeAnalyticsHtml(c) + '</li>'; }).join('') + '</ul></div>' +
+        '</div>';
+    }).join('');
+
+    var verdictPrefix = isOwner ? 'Honest Benchmark:' : 'Why Fieldking stands out:';
+    var verdictText = isOwner ? group.ownerVerdict : group.customerVerdict;
+    var badgeHtml = isOwner
+        ? '<span class="comp-mode-badge owner">Internal Balanced View</span>'
+        : '<span class="comp-mode-badge customer">Showroom Comparison</span>';
+
+    container.innerHTML =
+        '<div class="comp-mode-bar">' +
+            '<div class="comp-mode-toggle" role="group" aria-label="Comparison View Mode">' +
+                '<button type="button" class="comp-mode-btn' + (!isOwner ? ' active' : '') + '" data-comp-mode="customer" onclick="setCompetitorViewMode(\'customer\')">Customer Preview</button>' +
+                '<button type="button" class="comp-mode-btn' + (isOwner ? ' active' : '') + '" data-comp-mode="owner" onclick="setCompetitorViewMode(\'owner\')">Owner Preview</button>' +
+            '</div>' +
+            badgeHtml +
+        '</div>' +
+        '<div class="comp-verdict"><strong>' + verdictPrefix + '</strong> ' + escapeAnalyticsHtml(verdictText) + '</div>' +
+        '<div class="comp-table-wrap"><table class="comp-table">' +
+            '<thead><tr><th>Model</th><th>Power</th><th>Width / Size</th><th>Key Build</th><th>Weight</th></tr></thead>' +
+            '<tbody>' + rowsHtml + '</tbody>' +
+        '</table></div>' +
+        '<div class="comp-cards-grid">' + cardsHtml + '</div>' +
+        '<p class="comp-disclaimer">Indicative Indian market specs vs Mahindra, Shaktiman, Field Gem/GeM-spec, and regional rivals. (Note: GeM is the Govt. e-Marketplace portal &amp; TractorSeva is a service network.) Verify exact variant details on official spec sheets.</p>';
+}
+
 function openImplementModalByData(item) {
+    bindTractorModalTabs();
+    currentModalTractor = Object.assign({ _isImplement: true }, item);
+    competitorViewMode = 'customer';
+
     var imgEl = document.getElementById('modal-tractor-img');
     if (imgEl) { imgEl.src = item.img; imgEl.alt = item.name; }
     document.getElementById('modal-tractor-name').textContent = item.name;
@@ -921,11 +1206,9 @@ function openImplementModalByData(item) {
     document.getElementById('modal-weight').textContent = item.bestFor;
 
     var tabBar = document.querySelector('.tractor-modal-tabs');
-    if (tabBar) tabBar.style.display = 'none';
-    document.getElementById('modal-panel-specs').style.display = 'block';
-    document.getElementById('modal-panel-compare').style.display = 'none';
-    var card = document.getElementById('tractor-modal-card');
-    if (card) card.classList.remove('compare-wide');
+    if (tabBar) tabBar.style.display = 'inline-flex';
+    renderFieldkingCompetitorAnalysis(item);
+    setTractorModalTab('specs');
 
     document.getElementById('tractor-modal').style.display = 'flex';
     document.getElementById('tractor-modal').classList.add('active');
@@ -1192,7 +1475,11 @@ function setTractorModalTab(tabName) {
 function setCompetitorViewMode(mode) {
     competitorViewMode = mode === 'owner' ? 'owner' : 'customer';
     if (currentModalTractor) {
-        renderCompetitorAnalysis(currentModalTractor);
+        if (currentModalTractor._isImplement) {
+            renderFieldkingCompetitorAnalysis(currentModalTractor);
+        } else {
+            renderCompetitorAnalysis(currentModalTractor);
+        }
     }
 }
 
@@ -3656,4 +3943,4 @@ function printAcctVoucher(voucherId) {
 
 // Init
 initLogin();
-// Force Vercel deployment (v25)
+// Force Vercel deployment (v26)
